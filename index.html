@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Responde-Net — Use Case Diagram</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b1120;--surface:#111827;--surface2:#1a2640;
+  --border:#1e3a5f;
+  --accent-blue:#3b82f6;--accent-cyan:#06b6d4;--accent-amber:#f59e0b;
+  --accent-red:#ef4444;--accent-green:#22c55e;--accent-purple:#a855f7;
+  --text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;
+  --citizen:#06b6d4;--barangay:#22c55e;--cdrrmo:#a855f7;--system:#f59e0b;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text-primary);min-height:100vh;overflow-x:hidden}
+
+/* ── Header ── */
+header{background:linear-gradient(135deg,#0f2040 0%,#0b1120 60%);border-bottom:1px solid var(--border);padding:18px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo svg{width:22px;height:22px;fill:white}
+.header-text h1{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700}
+.header-text p{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.badges{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;border:1px solid}
+.badge-blue{color:var(--accent-blue);border-color:var(--accent-blue);background:rgba(59,130,246,.1)}
+.badge-cyan{color:var(--accent-cyan);border-color:var(--accent-cyan);background:rgba(6,182,212,.1)}
+.badge-green{color:var(--accent-green);border-color:var(--accent-green);background:rgba(34,197,94,.1)}
+
+/* ── Tabs ── */
+.tab-nav{display:flex;gap:3px;padding:10px 24px 0;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tab-btn{padding:7px 16px;font-size:13px;font-weight:600;border:none;background:transparent;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:6px 6px 0 0;transition:color .15s,border-color .15s,background .15s;display:flex;align-items:center;gap:6px}
+.tab-btn svg{width:14px;height:14px;flex-shrink:0}
+.tab-btn:hover{color:var(--text-secondary);background:rgba(255,255,255,.04)}
+.tab-btn.active{color:var(--accent-blue);border-bottom-color:var(--accent-blue);background:rgba(59,130,246,.07)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── Diagram panel ── */
+.diagram-panel{padding:20px;overflow-x:auto}
+.diagram-legend{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;align-items:center}
+.legend-label{font-size:11px;color:var(--text-muted);margin-right:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.leg{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary)}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sep{width:1px;height:14px;background:var(--border);margin:0 4px}
+.diagram-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:820px}
+.diagram-wrap svg{display:block;width:100%;height:auto}
+.diagram-wrap g[onclick]{cursor:pointer;transition:transform .15s}
+.diagram-wrap g[onclick]:hover{transform:translateY(-2px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+
+/* ── Reference tab ── */
+.canvas{padding:24px 20px;display:flex;gap:18px;align-items:flex-start}
+.actors-col{display:flex;flex-direction:column;gap:10px;flex-shrink:0;width:108px}
+.actor-card{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 8px;border-radius:12px;border:1px solid;cursor:default;transition:transform .18s}
+.actor-card:hover{transform:translateY(-2px)}
+.actor-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.actor-icon svg{width:18px;height:18px}
+.actor-name{font-size:11px;font-weight:600;text-align:center;line-height:1.3}
+.actor-tag{font-size:9px;font-weight:500;padding:2px 6px;border-radius:10px}
+.actor-citizen{background:rgba(6,182,212,.08);border-color:rgba(6,182,212,.3)}
+.actor-barangay{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.3)}
+.actor-cdrrmo{background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.3)}
+.actor-system{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3)}
+
+/* ── System boundary ── */
+.system-boundary{flex:1;border:2px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.boundary-header{background:linear-gradient(90deg,#1e3a5f,#111827);padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.boundary-header span{color:var(--accent-blue)}
+.groups-grid{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){
+  .groups-grid{grid-template-columns:1fr}
+  .canvas{flex-direction:column}
+  .actors-col{flex-direction:row;flex-wrap:wrap;width:100%;justify-content:center}
+  .actor-card{width:96px}
+}
+
+/* ── UC Group ── */
+.uc-group{border-radius:10px;border:1px solid;overflow:hidden}
+.uc-group-header{padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.uc-group-header svg{width:13px;height:13px;flex-shrink:0}
+.uc-list{padding:8px;display:flex;flex-direction:column;gap:5px}
+.grp-auth{border-color:rgba(59,130,246,.35);background:rgba(15,32,64,.6)}
+.grp-auth .uc-group-header{background:rgba(59,130,246,.15);color:#93c5fd}
+.grp-citizen{border-color:rgba(6,182,212,.35);background:rgba(6,32,48,.6)}
+.grp-citizen .uc-group-header{background:rgba(6,182,212,.15);color:#67e8f9}
+.grp-barangay{border-color:rgba(34,197,94,.35);background:rgba(6,37,21,.6)}
+.grp-barangay .uc-group-header{background:rgba(34,197,94,.15);color:#86efac}
+.grp-cdrrmo{border-color:rgba(168,85,247,.35);background:rgba(21,10,40,.6);grid-column:1 / -1}
+.grp-cdrrmo .uc-group-header{background:rgba(168,85,247,.15);color:#d8b4fe}
+.grp-cdrrmo .uc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+
+/* ── UC pill ── */
+.uc{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:7px;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.uc:hover{transform:translateX(2px)}
+.uc-id{font-size:9px;font-weight:700;letter-spacing:.04em;padding:2px 5px;border-radius:5px;flex-shrink:0;font-family:'Space Grotesk',monospace;min-width:34px;text-align:center}
+.uc-name{font-size:12px;font-weight:500;line-height:1.3;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uc-prio{font-size:9px;font-weight:600;padding:2px 6px;border-radius:10px;flex-shrink:0;white-space:nowrap}
+.prio-critical{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.prio-high{background:rgba(245,158,11,.12);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}
+.prio-medium{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.3)}
+.prio-low{background:rgba(148,163,184,.1);color:#94a3b8;border:1px solid rgba(148,163,184,.2)}
+.grp-auth .uc{background:rgba(59,130,246,.05)}
+.grp-auth .uc:hover{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.4)}
+.grp-auth .uc-id{background:rgba(59,130,246,.2);color:#93c5fd}
+.grp-citizen .uc{background:rgba(6,182,212,.05)}
+.grp-citizen .uc:hover{background:rgba(6,182,212,.15);border-color:rgba(6,182,212,.4)}
+.grp-citizen .uc-id{background:rgba(6,182,212,.2);color:#67e8f9}
+.grp-barangay .uc{background:rgba(34,197,94,.05)}
+.grp-barangay .uc:hover{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4)}
+.grp-barangay .uc-id{background:rgba(34,197,94,.2);color:#86efac}
+.grp-cdrrmo .uc{background:rgba(168,85,247,.05)}
+.grp-cdrrmo .uc:hover{background:rgba(168,85,247,.15);border-color:rgba(168,85,247,.4)}
+.grp-cdrrmo .uc-id{background:rgba(168,85,247,.2);color:#d8b4fe}
+.rel-tag{font-size:9px;font-weight:600;padding:1px 5px;border-radius:4px;background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.3);flex-shrink:0;white-space:nowrap}
+.rel-tag.extend{background:rgba(168,85,247,.15);color:#d8b4fe;border-color:rgba(168,85,247,.3)}
+.rel-tag.auto{background:rgba(6,182,212,.15);color:#67e8f9;border-color:rgba(6,182,212,.3)}
+
+/* ── Connections summary ── */
+.connections{margin:0 20px 20px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px}
+.connections h3{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.conn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:7px}
+.conn-item{font-size:11.5px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;padding:4px 0}
+.conn-arrow{font-size:10px;color:var(--text-muted)}
+.conn-type{font-size:10px;font-weight:600;padding:1px 5px;border-radius:4px}
+.conn-inc{background:rgba(245,158,11,.12);color:#fcd34d}
+.conn-ext{background:rgba(168,85,247,.12);color:#d8b4fe}
+.conn-gen{background:rgba(6,182,212,.12);color:#67e8f9}
+
+/* ── Modal ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;max-width:600px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.modal-header{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-id{font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(59,130,246,.2);color:#93c5fd;font-family:'Space Grotesk',monospace;flex-shrink:0;margin-top:2px}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;flex:1;line-height:1.3}
+.modal-close{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:background .15s;flex-shrink:0}
+.modal-close:hover{background:var(--border)}
+.modal-body{padding:16px 20px}
+.modal-meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.meta-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:3px}
+.meta-val{font-size:13px;color:var(--text-secondary);line-height:1.4}
+.modal-section{margin-bottom:14px}
+.modal-section h4{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.flow-table{width:100%;border-collapse:collapse;font-size:12px}
+.flow-table th{text-align:left;padding:5px 8px;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;border-bottom:1px solid var(--border)}
+.flow-table td{padding:6px 8px;color:var(--text-secondary);border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top;line-height:1.4}
+.flow-table tr:last-child td{border-bottom:none}
+.flow-step{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(59,130,246,.2);color:#93c5fd;font-size:10px;font-weight:700;flex-shrink:0}
+.alt-list li{font-size:12px;color:var(--text-secondary);margin-bottom:5px;padding-left:4px;line-height:1.4;list-style:none}
+.exc-list li{font-size:12px;color:#fca5a5;margin-bottom:5px;padding-left:4px;line-height:1.4;list-style:none}
+
+/* ── Actors tab ── */
+.actors-page{padding:24px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.actor-detail-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.actor-detail-header{display:flex;align-items:center;gap:12px}
+.actor-detail-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.actor-detail-icon svg{width:24px;height:24px}
+.actor-detail-name{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700}
+.actor-detail-id{font-size:11px;color:var(--text-muted);margin-top:2px}
+.actor-detail-type{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:4px}
+.actor-detail-desc{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.actor-detail-uc-list{display:flex;flex-wrap:wrap;gap:5px}
+.actor-uc-chip{font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;cursor:pointer;transition:opacity .15s}
+.actor-uc-chip:hover{opacity:.8}
+
+/* ── Constraints tab ── */
+.constraints-page{padding:24px 20px}
+.constraints-page h2{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;color:var(--text-primary)}
+.constraint-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface2);border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.constraint-table th{text-align:left;padding:10px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);background:rgba(255,255,255,.03);border-bottom:1px solid var(--border)}
+.constraint-table td{padding:12px 16px;color:var(--text-secondary);border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top;line-height:1.5}
+.constraint-table tr:last-child td{border-bottom:none}
+.constraint-label{font-weight:600;color:var(--text-primary);white-space:nowrap}
+.constraint-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;display:inline-block;margin-top:4px}
+
+/* ── Relationship matrix tab ── */
+.matrix-page{padding:24px 20px}
+.matrix-page h2{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px}
+.matrix-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--surface2);border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.matrix-table th{text-align:left;padding:9px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);background:rgba(255,255,255,.03);border-bottom:1px solid var(--border)}
+.matrix-table td{padding:9px 14px;color:var(--text-secondary);border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top;line-height:1.4}
+.matrix-table tr:last-child td{border-bottom:none}
+.matrix-table tr:hover td{background:rgba(255,255,255,.02)}
+.uc-ref{font-family:'Space Grotesk',monospace;font-size:11px;font-weight:700;color:#93c5fd;background:rgba(59,130,246,.15);padding:2px 6px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.rel-inc{color:#fcd34d;font-weight:600}
+.rel-ext{color:#d8b4fe;font-weight:600}
+.rel-gen{color:#67e8f9;font-weight:600}
+.rel-auto{color:#67e8f9;font-weight:600}
+.dash{color:var(--text-muted)}
+
+/* ── Rescue flow ── */
+.rescue-flow-wrap{display:flex;flex-direction:column;gap:16px;padding:24px 20px}
+.rescue-stage{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;background:var(--surface2);border-radius:12px;border:1px solid var(--border)}
+.rescue-connector{display:flex;justify-content:center;padding:2px 0;opacity:0.4}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2C8.5 2 5 5.5 5 10c0 5.25 7 12 7 12s7-6.75 7-12c0-4.5-3.5-8-7-8zm0 10.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 7.5 12 7.5s2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+  </div>
+  <div class="header-text">
+    <h1>Responde-Net</h1>
+    <p>Iligan City CDRRMO Disaster Response Platform — Use Case Specification v2.0</p>
+  </div>
+  <div class="badges">
+    <span class="badge badge-blue">v2.0 Production</span>
+    <span class="badge badge-cyan">Netlify + Supabase</span>
+    <span class="badge badge-green">22 Use Cases</span>
+  </div>
+</header>
+
+
+<!-- ── TAB NAV ── -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('diagram',this)">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><ellipse cx="12" cy="12" rx="9" ry="5"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+    UML Diagram
+  </button>
+  <button class="tab-btn" onclick="switchTab('reference',this)">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    Reference Cards
+  </button>
+  <button class="tab-btn" onclick="switchTab('actors',this)">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Actors
+  </button>
+  <button class="tab-btn" onclick="switchTab('matrix',this)">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    Relationship Matrix
+  </button>
+  <button class="tab-btn" onclick="switchTab('constraints',this)">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Constraints
+  </button>
+  <button class="tab-btn" onclick="switchTab('rescue',this)">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+    Rescue Flow
+  </button>
+  <button class="tab-btn" onclick="switchTab('tables',this)">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+    Data Tables
+  </button>
+</div>
+
+
+<!-- ════════════ TAB 1: UML DIAGRAM ════════════ -->
+<div class="tab-panel active" id="tab-diagram">
+<div class="diagram-panel">
+  <div class="diagram-legend">
+    <span class="legend-label">Actors:</span>
+    <div class="leg"><div class="leg-dot" style="background:var(--citizen)"></div>Citizen (A1)</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--barangay)"></div>Barangay Admin (A2)</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--cdrrmo)"></div>CDRRMO Admin (A3)</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--system)"></div>System (A4)</div>
+    <div class="sep"></div>
+    <div class="leg" style="gap:5px">
+      <svg width="24" height="8"><line x1="0" y1="4" x2="24" y2="4" stroke="#94a3b8" stroke-width="1.5"/></svg>
+      association
+    </div>
+    <div class="leg" style="gap:5px">
+      <svg width="24" height="8"><line x1="0" y1="4" x2="24" y2="4" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+      «include» / «extend»
+    </div>
+    <div class="sep"></div>
+    <span style="font-size:11px;color:var(--text-muted);align-self:center;">Click any use case ellipse to view details</span>
+  </div>
+
+  <div class="diagram-wrap">
+<!--
+  LAYOUT PLAN (viewBox 0 0 960 1380):
+  Actors left col x=52, right col x=908
+  System boundary: x=110 y=58 w=740 h=1290
+
+  SECTION Y-ranges:
+  Authentication:    y=72  h=210  → bottom=282
+  Citizen Portal:    y=306 h=270  → bottom=576
+  Barangay Portal:   y=600 h=210  → bottom=810
+  CDRRMO Portal:     y=834 h=516  → bottom=1350
+
+  ROW CENTRES (ellipses):
+  Auth:    row1=150  row2=250
+  Citizen: row1=360  row2=450  row3=540
+  Bgy:     row1=660  row2=760
+  CDRRMO:  row1=900 (UC-21 centred alone)
+           row2=980 (UC-13 left, UC-14 right)
+           row3=1060 (UC-15 left, UC-16 right)
+           row4=1140 (UC-17 left, UC-18 right)
+           row5=1220 (UC-19 left, UC-20 right)
+
+  Actor Y:
+  Citizen:       cy=450  (centred on citizen portal)
+  Barangay:      cy=700  (centred on bgy portal)
+  CDRRMO Admin:  cy=1090 (centred on CDRRMO portal)
+  System:        cy=140  (auth area)
+-->
+<svg viewBox="0 0 960 1400" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M2 2L8 5L2 8" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- ══ System boundary ══ -->
+<rect x="110" y="58" width="740" height="1302" rx="10" fill="none" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="480" y="46" text-anchor="middle" font-size="12" font-weight="600" fill="#94a3b8" font-family="Inter,sans-serif">«system»  RESPONDE-NET</text>
+
+<!-- ══════════════ AUTHENTICATION (y=72 h=210) ══════════════ -->
+<rect x="128" y="72" width="704" height="210" rx="6" fill="rgba(59,130,246,0.05)" stroke="rgba(59,130,246,0.25)" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="148" y="91" font-size="11" font-weight="600" fill="#93c5fd" font-family="Inter,sans-serif">Authentication</text>
+
+<!-- UC-01  cx=260 cy=150 -->
+<g style="cursor:pointer" onclick="openModal('uc01')">
+  <ellipse cx="260" cy="150" rx="92" ry="22" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="260" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd" font-family="Inter,sans-serif">UC-01</text>
+  <text x="260" y="159" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Register Household</text>
+</g>
+<!-- UC-02  cx=590 cy=150 -->
+<g style="cursor:pointer" onclick="openModal('uc02')">
+  <ellipse cx="590" cy="150" rx="68" ry="22" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="590" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd" font-family="Inter,sans-serif">UC-02</text>
+  <text x="590" y="159" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Login</text>
+</g>
+<!-- UC-03  cx=260 cy=248 -->
+<g style="cursor:pointer" onclick="openModal('uc03')">
+  <ellipse cx="260" cy="248" rx="92" ry="22" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="260" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd" font-family="Inter,sans-serif">UC-03</text>
+  <text x="260" y="257" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Email Confirmation</text>
+</g>
+<!-- UC-04  cx=590 cy=248 -->
+<g style="cursor:pointer" onclick="openModal('uc04')">
+  <ellipse cx="590" cy="248" rx="106" ry="22" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="590" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="#93c5fd" font-family="Inter,sans-serif">UC-04</text>
+  <text x="590" y="257" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Approve / Reject Household</text>
+</g>
+<!-- «include» UC-01 → UC-03 -->
+<line x1="260" y1="172" x2="260" y2="226" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+<rect x="268" y="193" width="72" height="15" rx="3" fill="#0f172a"/>
+<text x="304" y="203" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">«include»</text>
+
+<!-- ══════════════ CITIZEN PORTAL (y=306 h=270) ══════════════ -->
+<rect x="128" y="306" width="704" height="270" rx="6" fill="rgba(6,182,212,0.04)" stroke="rgba(6,182,212,0.22)" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="148" y="325" font-size="11" font-weight="600" fill="#67e8f9" font-family="Inter,sans-serif">Citizen portal</text>
+
+<!-- UC-05  cx=480 cy=368 (centre, top row) -->
+<g style="cursor:pointer" onclick="openModal('uc05')">
+  <ellipse cx="480" cy="368" rx="108" ry="22" fill="rgba(6,182,212,0.08)" stroke="#06b6d4" stroke-width="1.2"/>
+  <text x="480" y="364" text-anchor="middle" font-size="11" font-weight="700" fill="#67e8f9" font-family="Inter,sans-serif">UC-05</text>
+  <text x="480" y="377" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">View Flood Dashboard</text>
+</g>
+<!-- UC-06  cx=260 cy=458 -->
+<g style="cursor:pointer" onclick="openModal('uc06')">
+  <ellipse cx="260" cy="458" rx="96" ry="22" fill="rgba(6,182,212,0.08)" stroke="#06b6d4" stroke-width="1.2"/>
+  <text x="260" y="454" text-anchor="middle" font-size="11" font-weight="700" fill="#67e8f9" font-family="Inter,sans-serif">UC-06</text>
+  <text x="260" y="467" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Submit Flood Report</text>
+</g>
+<!-- UC-07  cx=700 cy=458 -->
+<g style="cursor:pointer" onclick="openModal('uc07')">
+  <ellipse cx="700" cy="458" rx="86" ry="22" fill="rgba(6,182,212,0.08)" stroke="#06b6d4" stroke-width="1.2"/>
+  <text x="700" y="454" text-anchor="middle" font-size="11" font-weight="700" fill="#67e8f9" font-family="Inter,sans-serif">UC-07</text>
+  <text x="700" y="467" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Request Rescue</text>
+</g>
+<!-- UC-08  cx=260 cy=543 -->
+<g style="cursor:pointer" onclick="openModal('uc08')">
+  <ellipse cx="260" cy="543" rx="106" ry="22" fill="rgba(6,182,212,0.08)" stroke="#06b6d4" stroke-width="1.2"/>
+  <text x="260" y="539" text-anchor="middle" font-size="11" font-weight="700" fill="#67e8f9" font-family="Inter,sans-serif">UC-08</text>
+  <text x="260" y="552" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">View Evacuation Centers</text>
+</g>
+<!-- UC-09  cx=700 cy=543 -->
+<g style="cursor:pointer" onclick="openModal('uc09')">
+  <ellipse cx="700" cy="543" rx="114" ry="22" fill="rgba(6,182,212,0.08)" stroke="#06b6d4" stroke-width="1.2"/>
+  <text x="700" y="539" text-anchor="middle" font-size="11" font-weight="700" fill="#67e8f9" font-family="Inter,sans-serif">UC-09</text>
+  <text x="700" y="552" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Manage Household Profile</text>
+</g>
+<!-- «extend» UC-06 → UC-05 -->
+<path d="M318 444 Q390 416 372 388" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+<rect x="302" y="408" width="68" height="15" rx="3" fill="#0f172a"/>
+<text x="336" y="418" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">«extend»</text>
+<!-- «extend» UC-07 → UC-05 -->
+<path d="M642 444 Q570 416 588 388" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+<rect x="588" y="408" width="68" height="15" rx="3" fill="#0f172a"/>
+<text x="622" y="418" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">«extend»</text>
+<!-- realtime note under UC-05 -->
+<text x="480" y="398" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif" font-style="italic">«include» Realtime subscription</text>
+
+<!-- ══════════════ BARANGAY ADMIN PORTAL (y=600 h=210) ══════════════ -->
+<rect x="128" y="600" width="704" height="215" rx="6" fill="rgba(34,197,94,0.04)" stroke="rgba(34,197,94,0.22)" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="148" y="619" font-size="11" font-weight="600" fill="#86efac" font-family="Inter,sans-serif">Barangay admin portal</text>
+
+<!-- UC-10  cx=260 cy=660 -->
+<g style="cursor:pointer" onclick="openModal('uc10')">
+  <ellipse cx="260" cy="660" rx="108" ry="22" fill="rgba(34,197,94,0.08)" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="260" y="656" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac" font-family="Inter,sans-serif">UC-10</text>
+  <text x="260" y="669" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Manage Evac. Center Ops</text>
+</g>
+<!-- UC-10B  cx=260 cy=762 (below UC-10, extends it) -->
+<g style="cursor:pointer" onclick="openModal('uc10b')">
+  <ellipse cx="260" cy="762" rx="100" ry="22" fill="rgba(34,197,94,0.06)" stroke="#22c55e" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="260" y="758" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac" font-family="Inter,sans-serif">UC-10B</text>
+  <text x="260" y="771" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Walk-In Registration</text>
+</g>
+<!-- «extend» UC-10B → UC-10 -->
+<line x1="260" y1="740" x2="260" y2="682" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+<rect x="268" y="705" width="68" height="15" rx="3" fill="#0f172a"/>
+<text x="302" y="715" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">«extend»</text>
+
+<!-- UC-11  cx=550 cy=762 -->
+<g style="cursor:pointer" onclick="openModal('uc11')">
+  <ellipse cx="550" cy="762" rx="106" ry="22" fill="rgba(34,197,94,0.08)" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="550" y="758" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac" font-family="Inter,sans-serif">UC-11</text>
+  <text x="550" y="771" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Manage Relief Inventory</text>
+</g>
+<!-- «include» UC-10 → UC-11 -->
+<path d="M368 660 Q460 660 460 740 Q460 762 444 762" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+<rect x="388" y="690" width="72" height="15" rx="3" fill="#0f172a"/>
+<text x="424" y="700" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">«include»</text>
+
+<!-- UC-12  cx=720 cy=660 -->
+<g style="cursor:pointer" onclick="openModal('uc12')">
+  <ellipse cx="720" cy="660" rx="112" ry="22" fill="rgba(34,197,94,0.08)" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="720" y="656" text-anchor="middle" font-size="11" font-weight="700" fill="#86efac" font-family="Inter,sans-serif">UC-12</text>
+  <text x="720" y="669" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Manage Rescue Requests</text>
+</g>
+
+<!-- ══════════════ CDRRMO ADMIN PORTAL (y=834 h=516) ══════════════ -->
+<rect x="128" y="834" width="704" height="520" rx="6" fill="rgba(168,85,247,0.04)" stroke="rgba(168,85,247,0.22)" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="148" y="853" font-size="11" font-weight="600" fill="#d8b4fe" font-family="Inter,sans-serif">CDRRMO admin portal</text>
+
+<!-- UC-21  cx=480 cy=904  (top, centred — alert hub) -->
+<g style="cursor:pointer" onclick="openModal('uc21')">
+  <ellipse cx="480" cy="904" rx="120" ry="24" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="1.6"/>
+  <text x="480" y="899" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-21</text>
+  <text x="480" y="912" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Issue Emergency Alerts</text>
+</g>
+
+<!-- UC-13  cx=260 cy=994 -->
+<g style="cursor:pointer" onclick="openModal('uc13')">
+  <ellipse cx="260" cy="994" rx="112" ry="22" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="260" y="990" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-13</text>
+  <text x="260" y="1003" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Send SMS Broadcast</text>
+</g>
+<!-- UC-14  cx=700 cy=994 -->
+<g style="cursor:pointer" onclick="openModal('uc14')">
+  <ellipse cx="700" cy="994" rx="104" ry="22" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="700" y="990" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-14</text>
+  <text x="700" y="1003" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Monitor River Levels</text>
+</g>
+<!-- «include» UC-21 → UC-13 (SMS delivery) -->
+<path d="M380 916 Q290 950 272 972" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+<rect x="284" y="940" width="72" height="15" rx="3" fill="#0f172a"/>
+<text x="320" y="950" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">«include»</text>
+<!-- «extend» UC-14 → UC-21 (river triggers alert) -->
+<path d="M688 972 Q640 940 600 928" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+<rect x="608" y="940" width="68" height="15" rx="3" fill="#0f172a"/>
+<text x="642" y="950" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">«extend»</text>
+<!-- «include» UC-13 → HttpSMS note -->
+<text x="260" y="1028" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif" font-style="italic">«include» HttpSMS gateway</text>
+
+<!-- UC-15  cx=260 cy=1084 -->
+<g style="cursor:pointer" onclick="openModal('uc15')">
+  <ellipse cx="260" cy="1084" rx="118" ry="22" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="260" y="1080" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-15</text>
+  <text x="260" y="1093" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Manage All Evac. Centers</text>
+</g>
+<!-- UC-16  cx=700 cy=1084 -->
+<g style="cursor:pointer" onclick="openModal('uc16')">
+  <ellipse cx="700" cy="1084" rx="104" ry="22" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="700" y="1080" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-16</text>
+  <text x="700" y="1093" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Manage Flood Reports</text>
+</g>
+
+<!-- UC-17  cx=260 cy=1174 -->
+<g style="cursor:pointer" onclick="openModal('uc17')">
+  <ellipse cx="260" cy="1174" rx="110" ry="22" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="260" y="1170" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-17</text>
+  <text x="260" y="1183" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Manage Rescue Operations</text>
+</g>
+<!-- UC-18  cx=700 cy=1174 -->
+<g style="cursor:pointer" onclick="openModal('uc18')">
+  <ellipse cx="700" cy="1174" rx="118" ry="22" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="700" y="1170" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-18</text>
+  <text x="700" y="1183" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Manage Barangay Accounts</text>
+</g>
+
+<!-- UC-19  cx=260 cy=1264 -->
+<g style="cursor:pointer" onclick="openModal('uc19')">
+  <ellipse cx="260" cy="1264" rx="94" ry="22" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="260" y="1260" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-19</text>
+  <text x="260" y="1273" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">View Audit Logs</text>
+</g>
+<!-- UC-20  cx=700 cy=1264 -->
+<g style="cursor:pointer" onclick="openModal('uc20')">
+  <ellipse cx="700" cy="1264" rx="118" ry="22" fill="rgba(168,85,247,0.08)" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="700" y="1260" text-anchor="middle" font-size="11" font-weight="700" fill="#d8b4fe" font-family="Inter,sans-serif">UC-20</text>
+  <text x="700" y="1273" text-anchor="middle" font-size="11" fill="#cbd5e1" font-family="Inter,sans-serif">Dispatch Relief Resources</text>
+</g>
+
+<!-- ══════════════ ACTORS ══════════════ -->
+
+<!-- CITIZEN (A1) — left, y=450 centred on Citizen portal -->
+<g>
+  <circle cx="52" cy="450" r="17" fill="none" stroke="#06b6d4" stroke-width="1.8"/>
+  <line x1="52" y1="467" x2="52" y2="514" stroke="#06b6d4" stroke-width="1.8"/>
+  <line x1="52" y1="480" x2="28" y2="498" stroke="#06b6d4" stroke-width="1.8"/>
+  <line x1="52" y1="480" x2="76" y2="498" stroke="#06b6d4" stroke-width="1.8"/>
+  <line x1="52" y1="514" x2="32" y2="538" stroke="#06b6d4" stroke-width="1.8"/>
+  <line x1="52" y1="514" x2="72" y2="538" stroke="#06b6d4" stroke-width="1.8"/>
+  <text x="52" y="556" text-anchor="middle" font-size="12" font-weight="700" fill="#06b6d4" font-family="Inter,sans-serif">Citizen</text>
+  <text x="52" y="570" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">(A1)</text>
+</g>
+
+<!-- BARANGAY ADMIN (A2) — left, y=700 centred on Barangay portal -->
+<g>
+  <circle cx="52" cy="700" r="17" fill="none" stroke="#22c55e" stroke-width="1.8"/>
+  <line x1="52" y1="717" x2="52" y2="764" stroke="#22c55e" stroke-width="1.8"/>
+  <line x1="52" y1="730" x2="28" y2="748" stroke="#22c55e" stroke-width="1.8"/>
+  <line x1="52" y1="730" x2="76" y2="748" stroke="#22c55e" stroke-width="1.8"/>
+  <line x1="52" y1="764" x2="32" y2="788" stroke="#22c55e" stroke-width="1.8"/>
+  <line x1="52" y1="764" x2="72" y2="788" stroke="#22c55e" stroke-width="1.8"/>
+  <text x="52" y="806" text-anchor="middle" font-size="12" font-weight="700" fill="#22c55e" font-family="Inter,sans-serif">Barangay</text>
+  <text x="52" y="820" text-anchor="middle" font-size="12" font-weight="700" fill="#22c55e" font-family="Inter,sans-serif">Admin</text>
+  <text x="52" y="834" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">(A2)</text>
+</g>
+
+<!-- CDRRMO ADMIN (A3) — right, y=1090 centred on CDRRMO portal -->
+<g>
+  <circle cx="908" cy="1090" r="17" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+  <line x1="908" y1="1107" x2="908" y2="1154" stroke="#a855f7" stroke-width="1.8"/>
+  <line x1="908" y1="1120" x2="884" y2="1138" stroke="#a855f7" stroke-width="1.8"/>
+  <line x1="908" y1="1120" x2="932" y2="1138" stroke="#a855f7" stroke-width="1.8"/>
+  <line x1="908" y1="1154" x2="888" y2="1178" stroke="#a855f7" stroke-width="1.8"/>
+  <line x1="908" y1="1154" x2="928" y2="1178" stroke="#a855f7" stroke-width="1.8"/>
+  <text x="908" y="1196" text-anchor="middle" font-size="12" font-weight="700" fill="#a855f7" font-family="Inter,sans-serif">CDRRMO</text>
+  <text x="908" y="1210" text-anchor="middle" font-size="12" font-weight="700" fill="#a855f7" font-family="Inter,sans-serif">Admin</text>
+  <text x="908" y="1224" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">(A3)</text>
+</g>
+
+<!-- SYSTEM (A4) — right, y=200 centred on Auth area -->
+<g>
+  <circle cx="908" cy="170" r="17" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+  <line x1="908" y1="187" x2="908" y2="234" stroke="#f59e0b" stroke-width="1.8"/>
+  <line x1="908" y1="200" x2="884" y2="218" stroke="#f59e0b" stroke-width="1.8"/>
+  <line x1="908" y1="200" x2="932" y2="218" stroke="#f59e0b" stroke-width="1.8"/>
+  <line x1="908" y1="234" x2="888" y2="258" stroke="#f59e0b" stroke-width="1.8"/>
+  <line x1="908" y1="234" x2="928" y2="258" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="908" y="276" text-anchor="middle" font-size="12" font-weight="700" fill="#f59e0b" font-family="Inter,sans-serif">System</text>
+  <text x="908" y="290" text-anchor="middle" font-size="10" fill="#64748b" font-family="Inter,sans-serif">(A4)</text>
+</g>
+
+<!-- ══════════════ ASSOCIATION LINES ══════════════ -->
+
+<!-- Citizen (52,450) → UC-01,02,05,06,07,08,09 -->
+<line x1="80" y1="436" x2="168" y2="157" stroke="rgba(6,182,212,0.45)" stroke-width="1"/>
+<line x1="80" y1="443" x2="522" y2="157" stroke="rgba(6,182,212,0.45)" stroke-width="1"/>
+<line x1="80" y1="450" x2="372" y2="372" stroke="rgba(6,182,212,0.45)" stroke-width="1"/>
+<line x1="80" y1="457" x2="164" y2="455" stroke="rgba(6,182,212,0.45)" stroke-width="1"/>
+<line x1="80" y1="463" x2="614" y2="455" stroke="rgba(6,182,212,0.45)" stroke-width="1"/>
+<line x1="80" y1="469" x2="154" y2="541" stroke="rgba(6,182,212,0.45)" stroke-width="1"/>
+<line x1="80" y1="475" x2="586" y2="541" stroke="rgba(6,182,212,0.45)" stroke-width="1"/>
+
+<!-- Barangay Admin (52,700) → UC-02,04,10,10B,11,12 -->
+<line x1="80" y1="688" x2="522" y2="162" stroke="rgba(34,197,94,0.45)" stroke-width="1"/>
+<line x1="80" y1="696" x2="484" y2="254" stroke="rgba(34,197,94,0.45)" stroke-width="1"/>
+<line x1="80" y1="703" x2="152" y2="660" stroke="rgba(34,197,94,0.45)" stroke-width="1"/>
+<line x1="80" y1="709" x2="160" y2="762" stroke="rgba(34,197,94,0.45)" stroke-width="1"/>
+<line x1="80" y1="715" x2="444" y2="762" stroke="rgba(34,197,94,0.45)" stroke-width="1"/>
+<line x1="80" y1="721" x2="608" y2="660" stroke="rgba(34,197,94,0.45)" stroke-width="1"/>
+
+<!-- CDRRMO Admin (908,1090) → UC-02,13,14,15,16,17,18,19,20,21 -->
+<line x1="880" y1="1074" x2="658" y2="166" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1080" x2="600" y2="916" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1086" x2="372" y2="994" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1091" x2="804" y2="994" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1096" x2="378" y2="1084" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1100" x2="804" y2="1084" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1104" x2="370" y2="1174" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1108" x2="818" y2="1174" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1112" x2="354" y2="1264" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+<line x1="880" y1="1116" x2="818" y2="1264" stroke="rgba(168,85,247,0.35)" stroke-width="1"/>
+
+<!-- System (908,200) → UC-03, UC-05, UC-13, UC-21 -->
+<line x1="880" y1="180" x2="352" y2="248" stroke="rgba(245,158,11,0.5)" stroke-width="1"/>
+<line x1="880" y1="188" x2="588" y2="372" stroke="rgba(245,158,11,0.5)" stroke-width="1"/>
+<line x1="880" y1="196" x2="372" y2="994" stroke="rgba(245,158,11,0.35)" stroke-width="1"/>
+<line x1="880" y1="204" x2="600" y2="904" stroke="rgba(245,158,11,0.35)" stroke-width="1"/>
+
+</svg>
+  </div>
+</div>
+</div><!-- /tab-diagram -->
+
+<!-- ════════════ TAB 2: REFERENCE CARDS ════════════ -->
+<div class="tab-panel" id="tab-reference">
+<div class="canvas">
+  <!-- Actors sidebar -->
+  <div class="actors-col">
+    <div class="actor-card actor-citizen">
+      <div class="actor-icon" style="background:rgba(6,182,212,.15)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+      <span class="actor-name" style="color:var(--citizen)">Citizen</span>
+      <span class="actor-tag" style="background:rgba(6,182,212,.15);color:#06b6d4">Primary · A1</span>
+    </div>
+    <div class="actor-card actor-barangay">
+      <div class="actor-icon" style="background:rgba(34,197,94,.15)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9l9-6 9 6"/><path d="M9 21V12h6v9"/></svg>
+      </div>
+      <span class="actor-name" style="color:var(--barangay)">Barangay Admin</span>
+      <span class="actor-tag" style="background:rgba(34,197,94,.15);color:#22c55e">Primary · A2</span>
+    </div>
+    <div class="actor-card actor-cdrrmo">
+      <div class="actor-icon" style="background:rgba(168,85,247,.15)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <span class="actor-name" style="color:var(--cdrrmo)">CDRRMO Admin</span>
+      <span class="actor-tag" style="background:rgba(168,85,247,.15);color:#a855f7">Primary · A3</span>
+    </div>
+    <div class="actor-card actor-system">
+      <div class="actor-icon" style="background:rgba(245,158,11,.15)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <span class="actor-name" style="color:var(--system)">System</span>
+      <span class="actor-tag" style="background:rgba(245,158,11,.15);color:#f59e0b">Secondary · A4</span>
+    </div>
+  </div>
+
+  <!-- System boundary -->
+  <div class="system-boundary">
+    <div class="boundary-header">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      <span>RESPONDE-NET</span> System Boundary — Click any use case to view details
+    </div>
+    <div class="groups-grid">
+
+      <!-- AUTH -->
+      <div class="uc-group grp-auth">
+        <div class="uc-group-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Authentication
+        </div>
+        <div class="uc-list">
+          <div class="uc" onclick="openModal('uc01')">
+            <span class="uc-id">UC-01</span>
+            <span class="uc-name">Register Household</span>
+            <span class="rel-tag">«include» UC-03</span>
+            <span class="uc-prio prio-critical">Critical</span>
+          </div>
+          <div class="uc" onclick="openModal('uc02')">
+            <span class="uc-id">UC-02</span>
+            <span class="uc-name">Login</span>
+            <span class="uc-prio prio-critical">Critical</span>
+          </div>
+          <div class="uc" onclick="openModal('uc03')">
+            <span class="uc-id">UC-03</span>
+            <span class="uc-name">Email Confirmation</span>
+            <span class="uc-prio prio-critical">Critical</span>
+          </div>
+          <div class="uc" onclick="openModal('uc04')">
+            <span class="uc-id">UC-04</span>
+            <span class="uc-name">Approve / Reject Household</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CITIZEN -->
+      <div class="uc-group grp-citizen">
+        <div class="uc-group-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Citizen Portal
+        </div>
+        <div class="uc-list">
+          <div class="uc" onclick="openModal('uc05')">
+            <span class="uc-id">UC-05</span>
+            <span class="uc-name">View Flood Dashboard</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+          <div class="uc" onclick="openModal('uc06')">
+            <span class="uc-id">UC-06</span>
+            <span class="uc-name">Submit Flood Report</span>
+            <span class="rel-tag extend">«extend» UC-05</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+          <div class="uc" onclick="openModal('uc07')">
+            <span class="uc-id">UC-07</span>
+            <span class="uc-name">Request Emergency Rescue</span>
+            <span class="rel-tag extend">«extend» UC-05</span>
+            <span class="uc-prio prio-critical">Critical</span>
+          </div>
+          <div class="uc" onclick="openModal('uc08')">
+            <span class="uc-id">UC-08</span>
+            <span class="uc-name">View Evacuation Centers</span>
+            <span class="uc-prio prio-medium">Medium</span>
+          </div>
+          <div class="uc" onclick="openModal('uc09')">
+            <span class="uc-id">UC-09</span>
+            <span class="uc-name">Manage Household Profile</span>
+            <span class="uc-prio prio-medium">Medium</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARANGAY -->
+      <div class="uc-group grp-barangay">
+        <div class="uc-group-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9l9-6 9 6"/><path d="M9 21V12h6v9"/></svg>
+          Barangay Admin Portal
+        </div>
+        <div class="uc-list">
+          <div class="uc" onclick="openModal('uc10')">
+            <span class="uc-id">UC-10</span>
+            <span class="uc-name">Manage Evacuation Center Ops</span>
+            <span class="rel-tag">«include» UC-11</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+          
+<div class="uc" onclick="openModal('uc10b')">
+            <span class="uc-id">UC-10B</span>
+            <span class="uc-name">Walk-In Registration</span>
+            <span class="rel-tag extend">«extend» UC-10</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+<div class="uc" onclick="openModal('uc11')">
+            <span class="uc-id">UC-11</span>
+            <span class="uc-name">Manage Relief Inventory</span>
+            <span class="uc-prio prio-medium">Medium</span>
+          </div>
+          <div class="uc" onclick="openModal('uc12')">
+            <span class="uc-id">UC-12</span>
+            <span class="uc-name">Manage Barangay Rescue Requests</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CDRRMO -->
+      <div class="uc-group grp-cdrrmo">
+        <div class="uc-group-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          CDRRMO Admin Portal
+        </div>
+        <div class="uc-list">
+          <div class="uc" onclick="openModal('uc13')">
+            <span class="uc-id">UC-13</span>
+            <span class="uc-name">Send Emergency SMS Broadcast</span>
+            <span class="rel-tag">«include» HttpSMS</span>
+            <span class="uc-prio prio-critical">Critical</span>
+          </div>
+          <div class="uc" onclick="openModal('uc14')">
+            <span class="uc-id">UC-14</span>
+            <span class="uc-name">Monitor River Levels</span>
+            <span class="rel-tag extend">«extend» UC-21</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+          <div class="uc" onclick="openModal('uc15')">
+            <span class="uc-id">UC-15</span>
+            <span class="uc-name">Manage All Evacuation Centers</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+          <div class="uc" onclick="openModal('uc16')">
+            <span class="uc-id">UC-16</span>
+            <span class="uc-name">Manage Flood Reports</span>
+            <span class="uc-prio prio-medium">Medium</span>
+          </div>
+          <div class="uc" onclick="openModal('uc17')">
+            <span class="uc-id">UC-17</span>
+            <span class="uc-name">Manage Rescue Operations</span>
+            <span class="uc-prio prio-critical">Critical</span>
+          </div>
+          <div class="uc" onclick="openModal('uc18')">
+            <span class="uc-id">UC-18</span>
+            <span class="uc-name">Manage Barangay Admin Accounts</span>
+            <span class="uc-prio prio-medium">Medium</span>
+          </div>
+          <div class="uc" onclick="openModal('uc19')">
+            <span class="uc-id">UC-19</span>
+            <span class="uc-name">View Audit Logs</span>
+            <span class="uc-prio prio-low">Low</span>
+          </div>
+          <div class="uc" onclick="openModal('uc20')">
+            <span class="uc-id">UC-20</span>
+            <span class="uc-name">Dispatch Relief Resources</span>
+            <span class="uc-prio prio-medium">Medium</span>
+          </div>
+
+<div class="uc" onclick="openModal('uc21')">
+            <span class="uc-id">UC-21</span>
+            <span class="uc-name">Issue Emergency Alerts</span>
+            <span class="rel-tag auto">«auto»</span>
+            <span class="uc-prio prio-high">High</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Relationships summary -->
+<div class="connections">
+  <h3>Use Case Relationships</h3>
+  <div class="conn-grid">
+    <div class="conn-item"><span class="uc-ref">UC-01</span><span class="conn-arrow">→</span><span class="conn-type conn-inc">«include»</span><span>UC-03 Email Confirmation</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-06</span><span class="conn-arrow">→</span><span class="conn-type conn-ext">«extend»</span><span>UC-05 Flood Dashboard</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-07</span><span class="conn-arrow">→</span><span class="conn-type conn-ext">«extend»</span><span>UC-05 Flood Dashboard</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-10</span><span class="conn-arrow">→</span><span class="conn-type conn-inc">«include»</span><span>UC-11 Relief Inventory</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-10B</span><span class="conn-arrow">→</span><span class="conn-type conn-ext">«extend»</span><span>UC-10 Evacuation Center Ops</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-13</span><span class="conn-arrow">→</span><span class="conn-type conn-inc">«include»</span><span>System (HttpSMS Gateway)</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-14</span><span class="conn-arrow">→</span><span class="conn-type conn-ext">«extend»</span><span>UC-21 Issue Emergency Alerts (when river = Warning/Critical)</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-21</span><span class="conn-arrow">→</span><span class="conn-type conn-inc">«include»</span><span>UC-13 Send SMS Broadcast</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-05</span><span class="conn-arrow">→</span><span class="conn-type conn-inc">«include»</span><span>System Realtime Subscription</span></div>
+    <div class="conn-item"><span class="uc-ref">UC-02</span><span class="conn-arrow">→</span><span class="conn-type conn-gen">generalized by</span><span>A1 Citizen, A2 Barangay Admin, A3 CDRRMO Admin</span></div>
+  </div>
+</div>
+</div><!-- /tab-reference -->
+
+<!-- ════════════ TAB 3: ACTORS ════════════ -->
+<div class="tab-panel" id="tab-actors">
+<div class="actors-page">
+  <div class="actor-detail-card">
+    <div class="actor-detail-header">
+      <div class="actor-detail-icon" style="background:rgba(6,182,212,.15)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </div>
+      <div>
+        <div class="actor-detail-name" style="color:#06b6d4">Citizen</div>
+        <div class="actor-detail-id">A1 · Primary Actor</div>
+        <span class="actor-detail-type" style="background:rgba(6,182,212,.15);color:#06b6d4">Primary</span>
+      </div>
+    </div>
+    <div class="actor-detail-desc">Registered Iligan City resident belonging to an approved household. Can submit flood reports, request rescue, and monitor city-wide disaster status in real time.</div>
+    <div>
+      <div class="meta-label" style="margin-bottom:6px">Associated Use Cases</div>
+      <div class="actor-detail-uc-list">
+        <span class="actor-uc-chip" style="background:rgba(59,130,246,.15);color:#93c5fd" onclick="openModal('uc01')">UC-01</span>
+        <span class="actor-uc-chip" style="background:rgba(59,130,246,.15);color:#93c5fd" onclick="openModal('uc02')">UC-02</span>
+        <span class="actor-uc-chip" style="background:rgba(6,182,212,.15);color:#67e8f9" onclick="openModal('uc05')">UC-05</span>
+        <span class="actor-uc-chip" style="background:rgba(6,182,212,.15);color:#67e8f9" onclick="openModal('uc06')">UC-06</span>
+        <span class="actor-uc-chip" style="background:rgba(6,182,212,.15);color:#67e8f9" onclick="openModal('uc07')">UC-07</span>
+        <span class="actor-uc-chip" style="background:rgba(6,182,212,.15);color:#67e8f9" onclick="openModal('uc08')">UC-08</span>
+        <span class="actor-uc-chip" style="background:rgba(6,182,212,.15);color:#67e8f9" onclick="openModal('uc09')">UC-09</span>
+      </div>
+    </div>
+  </div>
+  <div class="actor-detail-card">
+    <div class="actor-detail-header">
+      <div class="actor-detail-icon" style="background:rgba(34,197,94,.15)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9l9-6 9 6"/><path d="M9 21V12h6v9"/></svg>
+      </div>
+      <div>
+        <div class="actor-detail-name" style="color:#22c55e">Barangay Admin</div>
+        <div class="actor-detail-id">A2 · Primary Actor</div>
+        <span class="actor-detail-type" style="background:rgba(34,197,94,.15);color:#22c55e">Primary</span>
+      </div>
+    </div>
+    <div class="actor-detail-desc">Barangay-level officer managing one assigned evacuation center and all households within their barangay. Created by CDRRMO Admin, not self-registered. Only sees data from their own barangay.</div>
+    <div>
+      <div class="meta-label" style="margin-bottom:6px">Associated Use Cases</div>
+      <div class="actor-detail-uc-list">
+        <span class="actor-uc-chip" style="background:rgba(59,130,246,.15);color:#93c5fd" onclick="openModal('uc02')">UC-02</span>
+        <span class="actor-uc-chip" style="background:rgba(59,130,246,.15);color:#93c5fd" onclick="openModal('uc04')">UC-04</span>
+        <span class="actor-uc-chip" style="background:rgba(34,197,94,.15);color:#86efac" onclick="openModal('uc10')">UC-10</span>
+        <span class="actor-uc-chip" style="background:rgba(34,197,94,.15);color:#86efac" onclick="openModal('uc10b')">UC-10B</span>
+        <span class="actor-uc-chip" style="background:rgba(34,197,94,.15);color:#86efac" onclick="openModal('uc11')">UC-11</span>
+        <span class="actor-uc-chip" style="background:rgba(34,197,94,.15);color:#86efac" onclick="openModal('uc12')">UC-12</span>
+      </div>
+    </div>
+  </div>
+  <div class="actor-detail-card">
+    <div class="actor-detail-header">
+      <div class="actor-detail-icon" style="background:rgba(168,85,247,.15)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <div class="actor-detail-name" style="color:#a855f7">CDRRMO Admin</div>
+        <div class="actor-detail-id">A3 · Primary Actor</div>
+        <span class="actor-detail-type" style="background:rgba(168,85,247,.15);color:#a855f7">Primary</span>
+      </div>
+    </div>
+    <div class="actor-detail-desc">City-level disaster response administrator with full system access. Manages all 61 evacuation centers, river monitoring, rescue operations, SMS broadcasts, and Barangay Admin accounts. Exempt from the household approval gate.</div>
+    <div>
+      <div class="meta-label" style="margin-bottom:6px">Associated Use Cases</div>
+      <div class="actor-detail-uc-list">
+        <span class="actor-uc-chip" style="background:rgba(59,130,246,.15);color:#93c5fd" onclick="openModal('uc02')">UC-02</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc13')">UC-13</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc14')">UC-14</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc15')">UC-15</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc16')">UC-16</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc17')">UC-17</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc18')">UC-18</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc19')">UC-19</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc20')">UC-20</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc21')">UC-21</span>
+      </div>
+    </div>
+  </div>
+  <div class="actor-detail-card">
+    <div class="actor-detail-header">
+      <div class="actor-detail-icon" style="background:rgba(245,158,11,.15)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div>
+        <div class="actor-detail-name" style="color:#f59e0b">System</div>
+        <div class="actor-detail-id">A4 · Secondary Actor</div>
+        <span class="actor-detail-type" style="background:rgba(245,158,11,.15);color:#f59e0b">Secondary</span>
+      </div>
+    </div>
+    <div class="actor-detail-desc">Automated backend infrastructure: Supabase Auth (email confirmation, session management), Supabase Edge Functions (SMS dispatch via HttpSMS), Supabase Realtime (live flood data, rescue status, alerts), and the HttpSMS Android gateway.</div>
+    <div>
+      <div class="meta-label" style="margin-bottom:6px">Involved In</div>
+      <div class="actor-detail-uc-list">
+        <span class="actor-uc-chip" style="background:rgba(59,130,246,.15);color:#93c5fd" onclick="openModal('uc01')">UC-01</span>
+        <span class="actor-uc-chip" style="background:rgba(59,130,246,.15);color:#93c5fd" onclick="openModal('uc02')">UC-02</span>
+        <span class="actor-uc-chip" style="background:rgba(59,130,246,.15);color:#93c5fd" onclick="openModal('uc03')">UC-03</span>
+        <span class="actor-uc-chip" style="background:rgba(6,182,212,.15);color:#67e8f9" onclick="openModal('uc05')">UC-05</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc13')">UC-13</span>
+        <span class="actor-uc-chip" style="background:rgba(168,85,247,.15);color:#d8b4fe" onclick="openModal('uc21')">UC-21</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<!-- ════════════ TAB 4: MATRIX ════════════ -->
+<div class="tab-panel" id="tab-matrix">
+<div class="matrix-page">
+<h2>Relationship Matrix</h2>
+<table class="matrix-table">
+<thead><tr><th>Use Case</th><th>Primary Actor</th><th>Target</th><th>Type</th></tr></thead><tbody><tr><td><span class="uc-ref" onclick="openModal('uc01')" style="cursor:pointer">UC-01</span> Register Household Account</td><td>Citizen</td><td><span class="uc-ref">UC-03</span></td><td><span class="rel-inc">«include»</span></td></tr><tr><td><span class="uc-ref" onclick="openModal('uc02')" style="cursor:pointer">UC-02</span> Login</td><td>Citizen, Barangay Admin, CDRRMO Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc03')" style="cursor:pointer">UC-03</span> Email Confirmation</td><td>System (Supabase Auth)</td><td>-</td><td><span class="rel-auto">«auto»</span></td></tr><tr><td><span class="uc-ref" onclick="openModal('uc04')" style="cursor:pointer">UC-04</span> Approve or Reject Household Registration</td><td>Barangay Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc05')" style="cursor:pointer">UC-05</span> View Flood Dashboard</td><td>Citizen</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc06')" style="cursor:pointer">UC-06</span> Submit Flood Report</td><td>Citizen</td><td><span class="uc-ref">UC-05</span></td><td><span class="rel-ext">«extend»</span></td></tr><tr><td><span class="uc-ref" onclick="openModal('uc07')" style="cursor:pointer">UC-07</span> Request Emergency Rescue</td><td>Citizen</td><td><span class="uc-ref">UC-05</span></td><td><span class="rel-ext">«extend»</span></td></tr><tr><td><span class="uc-ref" onclick="openModal('uc08')" style="cursor:pointer">UC-08</span> View Evacuation Centers</td><td>Citizen</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc09')" style="cursor:pointer">UC-09</span> Manage Household Profile</td><td>Citizen</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc10')" style="cursor:pointer">UC-10</span> Manage Evacuation Center Operations</td><td>Barangay Admin</td><td><span class="uc-ref">UC-11</span></td><td><span class="rel-inc">«include»</span></td></tr><tr><td><span class="uc-ref" onclick="openModal('uc10b')" style="cursor:pointer">UC-10B</span> Walk-In Household Registration</td><td>Barangay Admin</td><td><span class="uc-ref">UC-10</span></td><td><span class="rel-ext">«extend»</span></td></tr><tr><td><span class="uc-ref" onclick="openModal('uc11')" style="cursor:pointer">UC-11</span> Manage Relief Inventory</td><td>Barangay Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc12')" style="cursor:pointer">UC-12</span> Manage Barangay Rescue Requests</td><td>Barangay Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc13')" style="cursor:pointer">UC-13</span> Send Emergency SMS Broadcast</td><td>CDRRMO Admin</td><td>System (HttpSMS Gateway)</td><td><span class="rel-inc">«include»</span></td></tr><tr><td><span class="uc-ref" onclick="openModal('uc14')" style="cursor:pointer">UC-14</span> Monitor and Update River Levels</td><td>CDRRMO Admin</td><td><span class="uc-ref">UC-21</span></td><td><span class="rel-ext">«extend»</span></td></tr><tr><td><span class="uc-ref" onclick="openModal('uc15')" style="cursor:pointer">UC-15</span> Manage All Evacuation Centers (City-Wide)</td><td>CDRRMO Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc16')" style="cursor:pointer">UC-16</span> Manage Flood Reports</td><td>CDRRMO Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc17')" style="cursor:pointer">UC-17</span> Manage City-Wide Rescue Operations</td><td>CDRRMO Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc18')" style="cursor:pointer">UC-18</span> Manage Barangay Admin Accounts</td><td>CDRRMO Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc19')" style="cursor:pointer">UC-19</span> View System Audit Logs</td><td>CDRRMO Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc20')" style="cursor:pointer">UC-20</span> Dispatch Relief Resources</td><td>CDRRMO Admin</td><td>-</td><td>-</td></tr><tr><td><span class="uc-ref" onclick="openModal('uc21')" style="cursor:pointer">UC-21</span> Issue Emergency Alerts</td><td>CDRRMO Admin, System (auto-trigger)</td><td><span class="uc-ref">UC-13</span></td><td><span class="rel-inc">«include»</span> + <span class="rel-auto">«auto»</span></td></tr></tbody></table></div></div>
+<!-- ════════════ TAB 5: CONSTRAINTS ════════════ -->
+<div class="tab-panel" id="tab-constraints">
+<div class="constraints-page">
+<h2>System Constraints</h2>
+<table class="constraint-table">
+<thead><tr><th>Constraint</th><th>Detail</th></tr></thead><tbody><tr><td class="constraint-label">SMS Gateway Dependency</td><td>HttpSMS requires the designated Android phone to be powered on, connected to internet, and the HttpSMS app running in the foreground</td></tr><tr><td class="constraint-label">Email Token Expiry</td><td>Supabase email confirmation tokens expire after 24 hours; citizen must request resend</td></tr><tr><td class="constraint-label">Household Approval Gate</td><td>Citizens cannot access any system feature until their household is `approved` by a Barangay Admin</td></tr><tr><td class="constraint-label">Walk-In Accounts</td><td>Walk-in households bypass email/approval flow; they are created with `walk_in` status and immediately checked in</td></tr><tr><td class="constraint-label">Rescue Status Flow</td><td>Status transitions are unidirectional; only CDRRMO Admin can advance status; citizens cannot modify their own rescue request</td></tr><tr><td class="constraint-label">River Auto-Status</td><td>Status is auto-computed from ILIGAN_RIVERS thresholds when water level is entered; admin can manually override the dropdown</td></tr><tr><td class="constraint-label">Occupancy Sync</td><td>`current_occupancy` is always recomputed from `evacuee_logs WHERE check_out_time IS NULL`; a SQL resync migration is available</td></tr><tr><td class="constraint-label">Role Separation</td><td>CDRRMO Admin: city-wide access; Barangay Admin: sees only their barangay data (enforced by RLS policies)</td></tr><tr><td class="constraint-label">Session Isolation</td><td>Creating a Barangay Admin account uses an isolated Supabase client with in-memory storage; CDRRMO Admin's session is never swapped</td></tr><tr><td class="constraint-label">Dual Environment</td><td>System is whitelisted for both `localhost:8080` and `https://responde-net.netlify.app` in Supabase redirect URL settings</td></tr><tr><td class="constraint-label">Realtime Subscriptions</td><td>All dashboards use `postgres_changes` subscriptions for live updates: alerts, river levels, rescue status, evacuee occupancy</td></tr><tr><td class="constraint-label">Geospatial Data</td><td>All evacuation centers use verified GPS coordinates within Iligan City bounds</td></tr><tr><td class="constraint-label">ID Photo Storage</td><td>Government ID photos stored in Supabase Storage `household-ids` bucket; RLS restricts access to authenticated users</td></tr><tr><td class="constraint-label">Avatar Storage</td><td>Profile photos stored in `avatars` bucket; managed via `migration_avatar_storage.sql`</td></tr></tbody></table></div></div>
+<!-- ════════════ TAB 6: RESCUE FLOW ════════════ -->
+<div class="tab-panel" id="tab-rescue">
+<div class="constraints-page">
+<h2>Rescue Status Quick Reference</h2>
+<table class="constraint-table" style="margin-bottom:32px">
+<thead><tr><th>Status Value</th><th>Display Label</th><th>Color</th><th>Set By</th><th>Terminal?</th></tr></thead><tbody>
+<tr><td style="font-family:monospace;color:#93c5fd">waiting_for_rescue</td><td>Waiting for Rescue</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block"></span>Red (red-500)</span></td><td>Citizen on submit</td><td>No</td></tr>
+<tr><td style="font-family:monospace;color:#93c5fd">rescue_team_dispatched</td><td>Rescue on the Way</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block"></span>Amber (amber-400)</span></td><td>CDRRMO Admin</td><td>No</td></tr>
+<tr><td style="font-family:monospace;color:#93c5fd">rescued</td><td>Rescued</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block"></span>Emerald (emerald-500)</span></td><td>CDRRMO Admin</td><td>No</td></tr>
+<tr><td style="font-family:monospace;color:#93c5fd">evacuated_to_center</td><td>Evacuated to Center</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#60a5fa;display:inline-block"></span>Blue (blue-400)</span></td><td>CDRRMO Admin</td><td>Yes</td></tr>
+<tr><td style="font-family:monospace;color:#93c5fd">false_alarm</td><td>Closed — False Alarm</td><td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#64748b;display:inline-block"></span>Slate (slate-400)</span></td><td>CDRRMO Admin</td><td>Yes</td></tr>
+</tbody></table>
+
+<h2 style="margin-bottom:20px">Status Transition Flow</h2>
+<div class="rescue-flow-wrap" style="max-width:480px;margin-bottom:36px">
+  <div class="rescue-stage" style="border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.06)">
+    <div style="width:12px;height:12px;border-radius:50%;background:#ef4444;flex-shrink:0;margin-top:3px"></div>
+    <div><div style="font-weight:700;color:#fca5a5;font-size:13.5px">waiting_for_rescue</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px">Set by Citizen on rescue request submission</div></div>
+  </div>
+  <div class="rescue-connector"><svg width="16" height="28"><line x1="8" y1="0" x2="8" y2="22" stroke="#475569" stroke-width="1.5"/><polygon points="4,18 8,28 12,18" fill="#475569"/></svg></div>
+  <div class="rescue-stage" style="border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.06)">
+    <div style="width:12px;height:12px;border-radius:50%;background:#f59e0b;flex-shrink:0;margin-top:3px"></div>
+    <div><div style="font-weight:700;color:#fcd34d;font-size:13.5px">rescue_team_dispatched</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px">CDRRMO Admin assigns team + enters ETA minutes</div></div>
+  </div>
+  <div class="rescue-connector"><svg width="16" height="28"><line x1="8" y1="0" x2="8" y2="22" stroke="#475569" stroke-width="1.5"/><polygon points="4,18 8,28 12,18" fill="#475569"/></svg></div>
+  <div class="rescue-stage" style="border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.06)">
+    <div style="width:12px;height:12px;border-radius:50%;background:#22c55e;flex-shrink:0;margin-top:3px"></div>
+    <div><div style="font-weight:700;color:#86efac;font-size:13.5px">rescued</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px">CDRRMO Admin marks household as successfully rescued</div></div>
+  </div>
+  <div style="display:flex;gap:12px;padding-left:20px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+      <div class="rescue-connector"><svg width="16" height="28"><line x1="8" y1="0" x2="8" y2="22" stroke="#475569" stroke-width="1.5"/><polygon points="4,18 8,28 12,18" fill="#475569"/></svg></div>
+      <div class="rescue-stage" style="border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.06);flex:1">
+        <div style="width:12px;height:12px;border-radius:50%;background:#60a5fa;flex-shrink:0;margin-top:3px"></div>
+        <div><div style="font-weight:700;color:#93c5fd;font-size:13.5px">evacuated_to_center</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px">Terminal — evacuee brought to evac center</div><div style="font-size:10px;margin-top:4px;color:#60a5fa;font-weight:600">TERMINAL</div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0;padding-top:8px">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">or no rescue needed →</div>
+      <div class="rescue-stage" style="border-color:rgba(100,116,139,.4);background:rgba(100,116,139,.06);flex:1">
+        <div style="width:12px;height:12px;border-radius:50%;background:#64748b;flex-shrink:0;margin-top:3px"></div>
+        <div><div style="font-weight:700;color:#cbd5e1;font-size:13.5px">false_alarm</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px">Terminal — no rescue required</div><div style="font-size:10px;margin-top:4px;color:#94a3b8;font-weight:600">TERMINAL</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 style="margin-bottom:20px">River Level Thresholds</h2>
+<table class="constraint-table">
+<thead><tr><th>River</th><th>Normal (≤)</th><th>Rising</th><th>Warning</th><th>Critical</th></tr></thead><tbody>
+<tr><td style="font-weight:600;color:var(--text-primary)">Agus River</td><td><span style="color:#22c55e">≤ 2.0 m</span></td><td><span style="color:#3b82f6">2.0–5.0 m</span></td><td><span style="color:#f59e0b;font-weight:600">5.0 m</span></td><td><span style="color:#ef4444;font-weight:600">7.0 m</span></td></tr>
+<tr><td style="font-weight:600;color:var(--text-primary)">Digkilaan River</td><td><span style="color:#22c55e">≤ 0.8 m</span></td><td><span style="color:#3b82f6">0.8–2.0 m</span></td><td><span style="color:#f59e0b;font-weight:600">2.0 m</span></td><td><span style="color:#ef4444;font-weight:600">3.5 m</span></td></tr>
+<tr><td style="font-weight:600;color:var(--text-primary)">Mandulog River</td><td><span style="color:#22c55e">≤ 1.2 m</span></td><td><span style="color:#3b82f6">1.2–3.5 m</span></td><td><span style="color:#f59e0b;font-weight:600">3.5 m</span></td><td><span style="color:#ef4444;font-weight:600">5.0 m</span></td></tr>
+<tr><td style="font-weight:600;color:var(--text-primary)">Mimbalot River</td><td><span style="color:#22c55e">≤ 0.6 m</span></td><td><span style="color:#3b82f6">0.6–1.8 m</span></td><td><span style="color:#f59e0b;font-weight:600">1.8 m</span></td><td><span style="color:#ef4444;font-weight:600">3.0 m</span></td></tr>
+<tr><td style="font-weight:600;color:var(--text-primary)">Tipanoy River</td><td><span style="color:#22c55e">≤ 0.5 m</span></td><td><span style="color:#3b82f6">0.5–1.5 m</span></td><td><span style="color:#f59e0b;font-weight:600">1.5 m</span></td><td><span style="color:#ef4444;font-weight:600">2.5 m</span></td></tr>
+</tbody></table>
+
+<div style="margin-top:24px;padding:16px 20px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);border-radius:14px">
+  <div style="font-size:12px;font-weight:700;color:#93c5fd;margin-bottom:8px;text-transform:uppercase">Auto-Status Detection Logic</div>
+  <pre style="font-size:12.5px;color:var(--text-secondary);line-height:1.8;margin:0;font-family:'Space Grotesk',monospace">if level >= criticalLevel  → status = "critical"
+if level >= warningLevel   → status = "warning"
+if level >  normalLevel    → status = "rising"
+else                       → status = "normal"</pre>
+  <div style="font-size:12px;color:var(--text-muted);margin-top:10px">Admin can manually override the auto-detected status dropdown. Warning or Critical automatically creates a public alert and triggers SMS broadcast.</div>
+</div>
+</div></div>
+<!-- ════════════ TAB 7: DATA TABLES ════════════ -->
+<div class="tab-panel" id="tab-tables">
+<div class="constraints-page">
+<h2>Data Table Reference</h2>
+<table class="constraint-table">
+<thead><tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr></thead><tbody><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">households</td><td>Registered households</td><td style="color:#94a3b8">status, barangay_id, household_head, walk_in flag</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">household_members</td><td>Individual members per household</td><td style="color:#94a3b8">name, age, welfare_status</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">user_roles</td><td>Role assignments</td><td style="color:#94a3b8">user_id, role, managed_barangay_id, is_first_login</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">evacuation_centers</td><td>Center details</td><td style="color:#94a3b8">center_name, capacity, current_occupancy, status, lat, lng</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">evacuee_logs</td><td>Check-in/check-out records</td><td style="color:#94a3b8">household_id, center_id, check_in_time, check_out_time, head_count</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">rescue_requests</td><td>Rescue lifecycle tracking</td><td style="color:#94a3b8">status, address, people_count, special_needs, assigned_team, eta_minutes</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">river_levels</td><td>Live river monitoring</td><td style="color:#94a3b8">river_name, water_level_m, status, updated_by_email</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">alerts</td><td>Emergency alerts</td><td style="color:#94a3b8">severity, message, barangay_id (null = city-wide), is_active</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">flood_reports</td><td>Citizen flood reports</td><td style="color:#94a3b8">barangay_id, severity, location, water_level_cm, status</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">audit_logs</td><td>System action history</td><td style="color:#94a3b8">action, actor_role, actor_email, target_table, target_id, details</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">inventory_items</td><td>Relief stock per center</td><td style="color:#94a3b8">center_id, item_type, quantity</td></tr><tr><td style="font-family:monospace;color:#67e8f9;font-weight:700">dispatch_logs</td><td>Relief dispatch records</td><td style="color:#94a3b8">source_center_id, dest_center_id, item_type, quantity</td></tr></tbody></table></div></div>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)" role="dialog">
+  <div class="modal" id="modalBox" tabindex="-1">
+    <div class="modal-header">
+      <span class="modal-id" id="mId">UC-01</span>
+      <span class="modal-title" id="mTitle">Use Case</span>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+<script>
+const UCS = {
+  "uc01": {
+    "id": "UC-01",
+    "title": "Register Household Account",
+    "actor": "Citizen",
+    "priority": "Critical",
+    "trigger": "Citizen clicks \"Register Your Household\" on the login/landing page",
+    "pre": "Citizen does not have an existing account; has a valid government ID to photograph",
+    "post": "Household record created with `status = pending_email`; confirmation email sent to citizen",
+    "flow": [
+      [
+        "1",
+        "Citizen",
+        "Navigates to `/register`"
+      ],
+      [
+        "2",
+        "Citizen",
+        "Fills in: Head of Household full name, barangay (dropdown), complete address, contact number, email, password, confirm password"
+      ],
+      [
+        "3",
+        "Citizen",
+        "Uploads a clear photo of a valid government ID (JPEG/PNG, max 5MB)"
+      ],
+      [
+        "4",
+        "Citizen",
+        "Clicks **Register Household**"
+      ],
+      [
+        "5",
+        "System",
+        "Validates all required fields; checks email format"
+      ],
+      [
+        "6",
+        "System",
+        "Checks for duplicate email in Supabase Auth"
+      ],
+      [
+        "7",
+        "System",
+        "Creates Supabase Auth user with email and password"
+      ],
+      [
+        "8",
+        "System",
+        "Uploads ID photo to Supabase Storage (`household-ids` bucket)"
+      ],
+      [
+        "9",
+        "System",
+        "Creates record in `households` table with `status = pending_email`"
+      ],
+      [
+        "10",
+        "System",
+        "Triggers Supabase branded email with \"Confirm My Account\" button"
+      ],
+      [
+        "11",
+        "Citizen",
+        "Receives email and clicks the verification link"
+      ],
+      [
+        "12",
+        "System",
+        "Validates token; confirms email in Supabase Auth"
+      ],
+      [
+        "13",
+        "System",
+        "Updates `households.status` from `pending_email` → `pending_approval`"
+      ],
+      [
+        "14",
+        "Citizen",
+        "Redirected to `/login` with \"Registration submitted — waiting for barangay approval\" banner"
+      ]
+    ],
+    "alt": [
+      "A1 – Email already registered: System shows \"An account with this email already exists\"",
+      "A2 – Confirmation link expired (24h): Citizen clicks \"Resend Verification Email\" on login page (60-second cooldown)",
+      "A3 – Required field missing: System highlights field with inline error; form not submitted",
+      "A4 – Password mismatch: System shows \"Passwords do not match\" inline error"
+    ],
+    "exc": [
+      "E1 – File upload too large: System rejects and shows \"File must be under 5MB\"",
+      "E2 – Supabase Auth error: Generic error shown; action logged",
+      "E3 – Storage upload fails: Auth user is created but household status remains unset; retry flow needed"
+    ],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc02": {
+    "id": "UC-02",
+    "title": "Login",
+    "actor": "Citizen, Barangay Admin, CDRRMO Admin",
+    "priority": "Critical",
+    "trigger": "User navigates to `/login`",
+    "pre": "User has a registered account",
+    "post": "User is authenticated and redirected to their role-specific dashboard",
+    "flow": [
+      [
+        "1",
+        "User",
+        "Navigates to `/login`"
+      ],
+      [
+        "2",
+        "User",
+        "Enters email address and password"
+      ],
+      [
+        "3",
+        "User",
+        "Clicks **Sign In**"
+      ],
+      [
+        "4",
+        "System",
+        "Authenticates credentials via Supabase Auth"
+      ],
+      [
+        "5",
+        "System",
+        "Fetches user role from `user_roles` table"
+      ],
+      [
+        "6a",
+        "System",
+        "If `cdrrmo_admin` → navigate to `/admin`"
+      ],
+      [
+        "6b",
+        "System",
+        "If `barangay_admin` → navigate to `/center`"
+      ],
+      [
+        "6c",
+        "System",
+        "If `citizen` → check `households.status`"
+      ],
+      [
+        "7",
+        "System",
+        "If `status = approved` → navigate to `/` (main dashboard)"
+      ]
+    ],
+    "alt": [
+      "A1 – Email not confirmed: Signs out; shows \"Email Not Verified\" banner with resend link",
+      "A2 – Household status = `pending_approval`: Signs out; shows \"Waiting for Barangay Approval\" banner",
+      "A3 – Household status = `rejected`: Signs out; shows \"Account Not Approved\" with rejection reason",
+      "A4 – Wrong credentials: Shows \"Incorrect email or password\" without specifying which",
+      "A5 – Netlify redirect (email confirm flow): Auth callback runs household status check before redirecting citizen to `/`",
+      "A6 – First login (Barangay Admin): `is_first_login = true`; admin sees a \"Change your password\" prompt"
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc03": {
+    "id": "UC-03",
+    "title": "Email Confirmation",
+    "actor": "System (Supabase Auth)",
+    "priority": "Critical",
+    "trigger": "Included automatically in UC-01 upon successful registration",
+    "pre": "Household created with `status = pending_email`",
+    "post": "Email confirmed; household status updated to `pending_approval`",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Generates a secure one-time confirmation token"
+      ],
+      [
+        "2",
+        "System",
+        "Sends Supabase branded email with \"Confirm My Account\" button and expiry warning"
+      ],
+      [
+        "3",
+        "Citizen",
+        "Opens email and clicks the confirmation link"
+      ],
+      [
+        "4",
+        "System",
+        "Validates token (24-hour expiry)"
+      ],
+      [
+        "5",
+        "System",
+        "Sets `email_confirmed_at` in Supabase Auth"
+      ],
+      [
+        "6",
+        "System",
+        "Updates `households.status` → `pending_approval`"
+      ],
+      [
+        "7",
+        "System",
+        "Redirects to `/login` with success banner"
+      ]
+    ],
+    "alt": [],
+    "exc": [
+      "E1 – Token expired: Citizen sees error; can request resend (60-second cooldown)",
+      "E2 – Token already used: \"Link already used\" message; citizen prompted to log in"
+    ],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc04": {
+    "id": "UC-04",
+    "title": "Approve or Reject Household Registration",
+    "actor": "Barangay Admin",
+    "priority": "High",
+    "trigger": "Household with `status = pending_approval` appears in Barangay Admin's pending list",
+    "pre": "Household has confirmed email; Barangay Admin is authenticated",
+    "post": "Household `status` is `approved` or `rejected`; citizen can log in if approved",
+    "flow": [
+      [
+        "1",
+        "Barangay Admin",
+        "Logs in and sees the pending approvals tab on `/center` dashboard"
+      ],
+      [
+        "2",
+        "System",
+        "Lists all `pending_approval` households in admin's barangay"
+      ],
+      [
+        "3",
+        "Barangay Admin",
+        "Expands a household entry to review full details"
+      ],
+      [
+        "4",
+        "Barangay Admin",
+        "Views uploaded government ID photo (enlarged in modal)"
+      ],
+      [
+        "5",
+        "Barangay Admin",
+        "Verifies that the address matches their barangay"
+      ],
+      [
+        "6",
+        "Barangay Admin",
+        "Clicks **Approve**"
+      ],
+      [
+        "7",
+        "System",
+        "Updates `households.status = approved` with timestamp"
+      ],
+      [
+        "8",
+        "Citizen",
+        "Can now log in and access the full citizen dashboard"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc05": {
+    "id": "UC-05",
+    "title": "View Flood Dashboard",
+    "actor": "Citizen",
+    "priority": "High",
+    "trigger": "Citizen navigates to `/` after login",
+    "pre": "Citizen is authenticated and household is `approved`",
+    "post": "Citizen sees real-time city flood status, river levels, alerts, and centers",
+    "flow": [
+      [
+        "1",
+        "Citizen",
+        "Lands on `/` — the main dashboard"
+      ],
+      [
+        "2",
+        "System",
+        "Loads interactive Leaflet.js map centered on Iligan City"
+      ],
+      [
+        "3",
+        "System",
+        "Fetches active flood alerts from `alerts` table"
+      ],
+      [
+        "4",
+        "System",
+        "Displays alert banners at top of map by severity (Advisory / Warning / Critical)"
+      ],
+      [
+        "5",
+        "System",
+        "Fetches 5 monitored river statuses from `river_levels` table"
+      ],
+      [
+        "6",
+        "System",
+        "Renders River Monitoring section: each river shows current level, status badge, and color-coded gauge"
+      ],
+      [
+        "7",
+        "System",
+        "Fetches all evacuation centers from `evacuation_centers` table"
+      ],
+      [
+        "8",
+        "System",
+        "Renders centers as map markers (green=available, orange=filling, red=full, gray=closed)"
+      ],
+      [
+        "9",
+        "System",
+        "Fetches flood reports from `flood_reports` table"
+      ],
+      [
+        "10",
+        "System",
+        "Renders reports as colored pins on the map"
+      ],
+      [
+        "11",
+        "Citizen",
+        "Clicks any map marker → popup shows name, occupancy, status"
+      ],
+      [
+        "12",
+        "System",
+        "All data auto-refreshes via Supabase Realtime subscriptions"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc06": {
+    "id": "UC-06",
+    "title": "Submit Flood Report",
+    "actor": "Citizen",
+    "priority": "High",
+    "trigger": "Citizen clicks \"Report Flood\" on the dashboard → navigates to `/report`",
+    "pre": "Citizen is authenticated",
+    "post": "Report saved to `flood_reports`; visible on admin and public dashboards",
+    "flow": [
+      [
+        "1",
+        "Citizen",
+        "Navigates to `/report`"
+      ],
+      [
+        "2",
+        "Citizen",
+        "Selects their barangay from dropdown"
+      ],
+      [
+        "3",
+        "Citizen",
+        "Selects flood severity: Low / Moderate / Severe / Extreme"
+      ],
+      [
+        "4",
+        "Citizen",
+        "Enters street or landmark name"
+      ],
+      [
+        "5",
+        "Citizen",
+        "Enters description of flood situation"
+      ],
+      [
+        "6",
+        "Citizen",
+        "Optionally selects water level category"
+      ],
+      [
+        "7",
+        "Citizen",
+        "Clicks **Submit Report**"
+      ],
+      [
+        "8",
+        "System",
+        "Validates all required fields"
+      ],
+      [
+        "9",
+        "System",
+        "Saves record to `flood_reports` with timestamp, household ID, barangay"
+      ],
+      [
+        "10",
+        "System",
+        "Report appears as a pin on the public map immediately"
+      ],
+      [
+        "11",
+        "CDRRMO Admin",
+        "Can view report in `/admin/reports`"
+      ]
+    ],
+    "alt": [
+      "A1 – Required fields missing: Inline validation errors shown",
+      "A2 – Duplicate submission (same barangay within 10 minutes): Warning shown; user can still submit"
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc07": {
+    "id": "UC-07",
+    "title": "Request Emergency Rescue",
+    "actor": "Citizen",
+    "priority": "Critical",
+    "trigger": "Citizen is in immediate danger and navigates to `/rescue`",
+    "pre": "Citizen is authenticated",
+    "post": "Rescue request created with `waiting_for_rescue` status; visible to both Barangay Admin and CDRRMO Admin",
+    "flow": [
+      [
+        "1",
+        "Citizen",
+        "Navigates to `/rescue`"
+      ],
+      [
+        "2",
+        "Citizen",
+        "Reviews pre-filled address from household record"
+      ],
+      [
+        "3",
+        "Citizen",
+        "Uses **stepper control** to set number of people needing rescue (minimum 1)"
+      ],
+      [
+        "4",
+        "Citizen",
+        "Checks applicable special needs flags: Elderly / PWD / Pregnant / Infant / Medical Condition"
+      ],
+      [
+        "5",
+        "Citizen",
+        "Adds any additional details in notes field"
+      ],
+      [
+        "6",
+        "Citizen",
+        "Clicks **Request Rescue**"
+      ],
+      [
+        "7",
+        "System",
+        "Validates people count ≥ 1"
+      ],
+      [
+        "8",
+        "System",
+        "Creates record in `rescue_requests` with `status = waiting_for_rescue`"
+      ],
+      [
+        "9",
+        "System",
+        "Request appears in CDRRMO Admin's `/admin/rescue` and Barangay Admin's panel"
+      ],
+      [
+        "10",
+        "Citizen",
+        "Dashboard shows live rescue status card"
+      ]
+    ],
+    "alt": [
+      "A1 – Citizen already has an active request: System shows existing request status; blocks new submission",
+      "A2 – People count = 0: Validation error: \"At least 1 person required\""
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc08": {
+    "id": "UC-08",
+    "title": "View Evacuation Centers",
+    "actor": "Citizen",
+    "priority": "Medium",
+    "trigger": "Citizen navigates to `/centers`",
+    "pre": "None (public information)",
+    "post": "Citizen can locate and assess the nearest evacuation center",
+    "flow": [
+      [
+        "1",
+        "Citizen",
+        "Navigates to `/centers`"
+      ],
+      [
+        "2",
+        "System",
+        "Lists all evacuation centers: name, barangay, address, capacity, current occupancy, status"
+      ],
+      [
+        "3",
+        "System",
+        "Color-codes centers: green (available), amber (filling), red (full), gray (closed)"
+      ],
+      [
+        "4",
+        "Citizen",
+        "Types in search box to filter by barangay or center name"
+      ],
+      [
+        "5",
+        "Citizen",
+        "Clicks a center card to expand full details"
+      ],
+      [
+        "6",
+        "System",
+        "Shows: GPS coordinates, assigned barangay admin email, current occupancy vs capacity, last updated"
+      ],
+      [
+        "7",
+        "System",
+        "Occupancy data refreshes via Supabase Realtime"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc09": {
+    "id": "UC-09",
+    "title": "Manage Household Profile",
+    "actor": "Citizen",
+    "priority": "Medium",
+    "trigger": "Citizen navigates to `/profile`",
+    "pre": "Citizen is authenticated",
+    "post": "Household member list and welfare statuses updated",
+    "flow": [
+      [
+        "1",
+        "Citizen",
+        "Navigates to `/profile`"
+      ],
+      [
+        "2",
+        "System",
+        "Displays household head name, barangay, contact number, address, approval status"
+      ],
+      [
+        "3",
+        "System",
+        "Lists all household members with age and welfare status"
+      ],
+      [
+        "4",
+        "Citizen",
+        "Clicks **Add Member**"
+      ],
+      [
+        "5",
+        "Citizen",
+        "Enters: full name, age, relationship"
+      ],
+      [
+        "6",
+        "Citizen",
+        "Selects welfare status: Unknown / Safe / Needs Help"
+      ],
+      [
+        "7",
+        "System",
+        "Saves new member to `household_members` table"
+      ],
+      [
+        "8",
+        "Citizen",
+        "Updates welfare status for any existing member"
+      ],
+      [
+        "9",
+        "Citizen",
+        "Can upload or replace profile/avatar photo"
+      ],
+      [
+        "10",
+        "System",
+        "Saves photo to Supabase Storage (`avatars` bucket via `migration_avatar_storage.sql`)"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc10": {
+    "id": "UC-10",
+    "title": "Manage Evacuation Center Operations",
+    "actor": "Barangay Admin",
+    "priority": "High",
+    "trigger": "Barangay Admin logs in and opens `/center`",
+    "pre": "Barangay Admin is authenticated and assigned to a specific evacuation center",
+    "post": "Evacuee check-ins/check-outs logged; occupancy counter updated in real time",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Displays assigned center card: name, capacity, live occupancy, status badge"
+      ],
+      [
+        "2",
+        "Barangay Admin",
+        "Views current evacuee list (households currently checked in)"
+      ],
+      [
+        "3",
+        "Barangay Admin",
+        "Searches for a household by head name"
+      ],
+      [
+        "4",
+        "System",
+        "Returns matching household record with member count and special needs"
+      ],
+      [
+        "5",
+        "Barangay Admin",
+        "Clicks **Check In**"
+      ],
+      [
+        "6",
+        "System",
+        "Creates `evacuee_log` record with `check_in_time`, household ID, center ID, head count"
+      ],
+      [
+        "7",
+        "System",
+        "Increments `evacuation_centers.current_occupancy`"
+      ],
+      [
+        "8",
+        "System",
+        "Public map marker updates in real time"
+      ],
+      [
+        "9",
+        "Barangay Admin",
+        "Finds a checked-in household and clicks **Check Out**"
+      ],
+      [
+        "10",
+        "System",
+        "Sets `check_out_time` on the `evacuee_log` record"
+      ],
+      [
+        "11",
+        "System",
+        "Decrements `current_occupancy`"
+      ],
+      [
+        "12",
+        "Barangay Admin",
+        "Can update center status: Active / Full / Closed"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc10b": {
+    "id": "UC-10B",
+    "title": "Walk-In Household Registration",
+    "actor": "Barangay Admin",
+    "priority": "High",
+    "trigger": "Evacuee arrives at center without a pre-registered Responde-Net account",
+    "pre": "Barangay Admin is managing their assigned center",
+    "post": "Walk-in household created, immediately checked in; occupancy incremented",
+    "flow": [
+      [
+        "1",
+        "Barangay Admin",
+        "Clicks **Register Walk-In Household** within the center panel"
+      ],
+      [
+        "2",
+        "Barangay Admin",
+        "Fills in: household head full name, contact number, number of members"
+      ],
+      [
+        "3",
+        "Barangay Admin",
+        "Checks applicable special needs flags (elderly, PWD, pregnant, infant, medical)"
+      ],
+      [
+        "4",
+        "Barangay Admin",
+        "Clicks **Register & Check In**"
+      ],
+      [
+        "5",
+        "System",
+        "Creates `households` record with `status = walk_in`, linked to admin's barangay"
+      ],
+      [
+        "6",
+        "System",
+        "Automatically creates `evacuee_log` with `check_in_time = now()`"
+      ],
+      [
+        "7",
+        "System",
+        "Increments `current_occupancy` on the center"
+      ],
+      [
+        "8",
+        "Barangay Admin",
+        "Walk-in household appears in evacuee list; can be checked out later"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "extend",
+    "relTarget": "UC-10"
+  },
+  "uc11": {
+    "id": "UC-11",
+    "title": "Manage Relief Inventory",
+    "actor": "Barangay Admin",
+    "priority": "Medium",
+    "trigger": "Included in UC-10 — Barangay Admin opens inventory section of center panel",
+    "pre": "Barangay Admin is managing their assigned center",
+    "post": "Inventory levels updated; changes logged with timestamp; visible to CDRRMO Admin",
+    "flow": [
+      [
+        "1",
+        "Barangay Admin",
+        "Opens inventory tab within the center dashboard"
+      ],
+      [
+        "2",
+        "System",
+        "Displays current stock levels by category: food packs, bottled water, medicine kits, blankets, hygiene kits"
+      ],
+      [
+        "3",
+        "System",
+        "Shows last updated timestamp per category"
+      ],
+      [
+        "4",
+        "Barangay Admin",
+        "Clicks **Add Stock** for a category"
+      ],
+      [
+        "5",
+        "Barangay Admin",
+        "Enters quantity received and source (donation, CDRRMO dispatch, etc.)"
+      ],
+      [
+        "6",
+        "System",
+        "Increments stock; logs entry with timestamp and admin user ID"
+      ],
+      [
+        "7",
+        "Barangay Admin",
+        "Clicks **Deduct Stock** when items are distributed"
+      ],
+      [
+        "8",
+        "Barangay Admin",
+        "Enters quantity distributed and recipient note"
+      ],
+      [
+        "9",
+        "System",
+        "Decrements stock; logs deduction entry"
+      ],
+      [
+        "10",
+        "CDRRMO Admin",
+        "Views all center inventories aggregated in `/admin/dispatch`"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc12": {
+    "id": "UC-12",
+    "title": "Manage Barangay Rescue Requests",
+    "actor": "Barangay Admin",
+    "priority": "High",
+    "trigger": "A rescue request is submitted from a household in the admin's barangay",
+    "pre": "Barangay Admin is authenticated; at least one rescue request exists in their barangay",
+    "post": "Admin is aware of all rescue needs within their barangay per status category",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Rescue panel appears within the center dashboard at `/center`"
+      ],
+      [
+        "2",
+        "System",
+        "Fetches all rescue requests for the admin's managed barangay"
+      ],
+      [
+        "3",
+        "System",
+        "Groups requests by barangay section with collapsible headers"
+      ],
+      [
+        "4",
+        "System",
+        "Section header shows **urgent pulsing red badge** if any request is `waiting_for_rescue`"
+      ],
+      [
+        "5",
+        "Barangay Admin",
+        "Views 6-pill filter row: **All / Waiting / On the Way / Rescued / Evacuated to Center / False Alarm**"
+      ],
+      [
+        "6",
+        "System",
+        "Each pill shows live count badge with color coding"
+      ],
+      [
+        "7",
+        "Barangay Admin",
+        "Clicks a filter pill (e.g., \"Waiting\")"
+      ],
+      [
+        "8",
+        "System",
+        "List updates to show only requests matching that status; e.preventDefault() prevents page jump"
+      ],
+      [
+        "9",
+        "Barangay Admin",
+        "Reviews individual request card: household name, address, people count, special needs, ETA (if dispatched)"
+      ],
+      [
+        "10",
+        "Barangay Admin",
+        "Coordinates with CDRRMO Admin verbally or via radio for dispatch"
+      ],
+      [
+        "11",
+        "System",
+        "When CDRRMO Admin updates status, Barangay Admin's panel reflects the change in real time"
+      ]
+    ],
+    "alt": [
+      "Empty state per filter: message changes based on active pill (e.g., \"No requests waiting for rescue\")",
+      "Barangay section header collapses automatically when no requests remain in that section",
+      "Filter pill counts update in real time as CDRRMO Admin advances rescue statuses"
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc13": {
+    "id": "UC-13",
+    "title": "Send Emergency SMS Broadcast",
+    "actor": "CDRRMO Admin",
+    "priority": "Critical",
+    "trigger": "Admin navigates to `/admin/alerts`",
+    "pre": "HttpSMS Android gateway is online; target households have registered phone numbers",
+    "post": "SMS delivered to target household contacts; alert visible on citizen map",
+    "flow": [
+      [
+        "1",
+        "CDRRMO Admin",
+        "Opens the Alerts panel at `/admin/alerts`"
+      ],
+      [
+        "2",
+        "CDRRMO Admin",
+        "Selects alert level: **Advisory / Warning / Critical**"
+      ],
+      [
+        "3",
+        "System",
+        "Auto-fills official pre-written message template for selected level"
+      ],
+      [
+        "4",
+        "System",
+        "Shows \"Template loaded\" indicator; admin can freely edit the message"
+      ],
+      [
+        "5",
+        "System",
+        "If edited, shows \"Template edited — message will be sent as-is\" indicator"
+      ],
+      [
+        "6",
+        "CDRRMO Admin",
+        "Optionally clicks **Restore Original Template** to revert edits"
+      ],
+      [
+        "7",
+        "CDRRMO Admin",
+        "Selects target area: specific barangay OR **All Barangays (City-wide)**"
+      ],
+      [
+        "8",
+        "CDRRMO Admin",
+        "Clicks **Send Alert**"
+      ],
+      [
+        "9",
+        "System",
+        "Validates message is not empty"
+      ],
+      [
+        "10",
+        "System",
+        "Inserts alert record into `alerts` table; broadcasts to public map via Realtime"
+      ],
+      [
+        "11",
+        "System",
+        "Calls `sms-send` Supabase Edge Function with message and target barangay_id"
+      ],
+      [
+        "12",
+        "System",
+        "Edge Function queries all household contact numbers in the target area"
+      ],
+      [
+        "13",
+        "System",
+        "Sends individual SMS messages via HttpSMS API to Android gateway phone"
+      ],
+      [
+        "14",
+        "System",
+        "Android gateway delivers SMS to each household contact number"
+      ],
+      [
+        "15",
+        "System",
+        "Toast notification shows: \"Advisory issued · SMS sent to X households\""
+      ]
+    ],
+    "alt": [
+      "A1 – HttpSMS gateway offline: Alert saved to DB and map; toast shows \"(SMS unavailable)\"",
+      "A2 – No households with phone numbers: Alert saved; SMS count shows 0"
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc14": {
+    "id": "UC-14",
+    "title": "Monitor and Update River Levels",
+    "actor": "CDRRMO Admin",
+    "priority": "High",
+    "trigger": "Admin opens `/admin/rivers`",
+    "pre": "Admin is authenticated as `cdrrmo_admin`",
+    "post": "River status updated in `river_levels` table; public map and citizen dashboard updated in real time; alert created/cleared",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Lists all 5 rivers as cards in a 2-column grid"
+      ],
+      [
+        "2",
+        "System",
+        "Each card shows: current level, status badge (from DB), threshold reference grid (Normal/Warning/Critical), last updated by, timestamp"
+      ],
+      [
+        "3",
+        "CDRRMO Admin",
+        "Types a new water level number in the input field"
+      ],
+      [
+        "4",
+        "System",
+        "Instantly **auto-detects status** by comparing level against river thresholds"
+      ],
+      [
+        "5",
+        "System",
+        "Updates both the status dropdown AND the top-right badge in real time (no save yet)"
+      ],
+      [
+        "6",
+        "System",
+        "Card border color updates to match new status"
+      ],
+      [
+        "7",
+        "CDRRMO Admin",
+        "Verifies auto-detected status; can manually override the status dropdown if needed"
+      ],
+      [
+        "8",
+        "CDRRMO Admin",
+        "Adds optional internal notes"
+      ],
+      [
+        "9",
+        "CDRRMO Admin",
+        "Clicks **Save & Broadcast**"
+      ],
+      [
+        "10",
+        "System",
+        "Updates `river_levels` record: water_level_m, status, notes, updated_by, updated_at"
+      ],
+      [
+        "11",
+        "System",
+        "Fetches existing alerts for this river"
+      ],
+      [
+        "12",
+        "System",
+        "Deactivates old river alerts"
+      ],
+      [
+        "13",
+        "System",
+        "If status is Warning or Critical: creates a new public alert with river name, level, and status"
+      ],
+      [
+        "14",
+        "System",
+        "Public map and citizen river monitoring section update via Realtime"
+      ]
+    ],
+    "alt": [
+      "Admin can manually override the auto-detected status dropdown if field observation differs from threshold calculation",
+      "If set to Normal: existing river alerts are deactivated; no new alert is created",
+      "Input field resets to saved value after Save & Broadcast; draft is discarded"
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc15": {
+    "id": "UC-15",
+    "title": "Manage All Evacuation Centers (City-Wide)",
+    "actor": "CDRRMO Admin",
+    "priority": "High",
+    "trigger": "Admin opens `/admin/centers`",
+    "pre": "Admin is authenticated",
+    "post": "Center data updated; public map reflects changes",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Lists all evacuation centers with: name, barangay, coordinates, capacity, occupancy, status"
+      ],
+      [
+        "2",
+        "Admin",
+        "Filters by barangay or searches by name"
+      ],
+      [
+        "3",
+        "Admin",
+        "Clicks **Edit** on a center"
+      ],
+      [
+        "4",
+        "Admin",
+        "Updates: capacity, GPS coordinates, status, assigned barangay"
+      ],
+      [
+        "5",
+        "System",
+        "Saves changes to `evacuation_centers` table"
+      ],
+      [
+        "6",
+        "System",
+        "Public map markers refresh immediately"
+      ],
+      [
+        "7",
+        "Admin",
+        "Clicks **Add New Center**"
+      ],
+      [
+        "8",
+        "Admin",
+        "Fills in: center name, barangay, full address, capacity, GPS lat/lng"
+      ],
+      [
+        "9",
+        "System",
+        "Creates new center record; appears on map"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc16": {
+    "id": "UC-16",
+    "title": "Manage Flood Reports",
+    "actor": "CDRRMO Admin",
+    "priority": "Medium",
+    "trigger": "Admin opens `/admin/reports`",
+    "pre": "Admin is authenticated",
+    "post": "Report statuses updated; verified reports highlighted on public map",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Lists all flood reports city-wide with: barangay, severity, location, timestamp, submitting household"
+      ],
+      [
+        "2",
+        "Admin",
+        "Filters by barangay, severity level, or date range"
+      ],
+      [
+        "3",
+        "Admin",
+        "Expands a report card for full details"
+      ],
+      [
+        "4",
+        "Admin",
+        "Clicks **Verify** to confirm the flood is real"
+      ],
+      [
+        "5",
+        "System",
+        "Report marked as verified; highlighted on public map"
+      ],
+      [
+        "6",
+        "Admin",
+        "Clicks **Dismiss** for false or duplicate reports"
+      ],
+      [
+        "7",
+        "System",
+        "Report hidden from active map view"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc17": {
+    "id": "UC-17",
+    "title": "Manage City-Wide Rescue Operations",
+    "actor": "CDRRMO Admin",
+    "priority": "Critical",
+    "trigger": "Admin opens `/admin/rescue`",
+    "pre": "Admin is authenticated",
+    "post": "Rescue status advanced through 5-stage workflow; citizen notified in real time",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Shows 5-card summary grid at top: Waiting / On the Way / Rescued / Evacuated / False Alarm with live counts"
+      ],
+      [
+        "2",
+        "System",
+        "Shows 6-pill filter bar below: All / Waiting / On the Way / Rescued / Evacuated to Center / False Alarm"
+      ],
+      [
+        "3",
+        "Admin",
+        "Selects a filter pill to view requests in that status"
+      ],
+      [
+        "4",
+        "System",
+        "Filters rescue list; shows count in pill badge; layout remains stable (no shift)"
+      ],
+      [
+        "5",
+        "Admin",
+        "Clicks a rescue request card to expand full details"
+      ],
+      [
+        "6",
+        "System",
+        "Shows: household name, address, people count, special needs flags, submission time"
+      ],
+      [
+        "7",
+        "Admin",
+        "Selects assigned team: CDRRMO / Barangay / Joint"
+      ],
+      [
+        "8",
+        "Admin",
+        "Enters ETA in minutes"
+      ],
+      [
+        "9",
+        "Admin",
+        "Clicks **Dispatch Rescue Team**"
+      ],
+      [
+        "10",
+        "System",
+        "Updates status → `rescue_team_dispatched`; stores ETA and assigned team"
+      ],
+      [
+        "11",
+        "System",
+        "Citizen dashboard shows \"Rescue on the Way\" with ETA countdown"
+      ],
+      [
+        "12",
+        "Admin",
+        "On rescue completion, clicks **Mark as Rescued**"
+      ],
+      [
+        "13",
+        "System",
+        "Status → `rescued`; citizen sees celebration banner"
+      ],
+      [
+        "14",
+        "Admin",
+        "If evacuee brought to center: clicks **Evacuated to Center**"
+      ],
+      [
+        "15",
+        "System",
+        "Status → `evacuated_to_center` (terminal)"
+      ],
+      [
+        "16",
+        "Admin",
+        "If no rescue needed: clicks **Mark False Alarm**"
+      ],
+      [
+        "17",
+        "System",
+        "Status → `false_alarm` (terminal)"
+      ]
+    ],
+    "alt": [
+      "Status transitions are unidirectional — only CDRRMO Admin can advance status. waiting_for_rescue → rescue_team_dispatched → rescued → evacuated_to_center (terminal). Or: rescue_team_dispatched → false_alarm (terminal).",
+      "All status changes broadcast via Supabase postgres_changes subscription — citizen dashboard and Barangay Admin panel update simultaneously without page refresh",
+      "Filter pill layout remains stable (no shift) when filter is changed; count badges update in real time"
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc18": {
+    "id": "UC-18",
+    "title": "Manage Barangay Admin Accounts",
+    "actor": "CDRRMO Admin",
+    "priority": "Medium",
+    "trigger": "Admin opens `/admin/barangay-accounts`",
+    "pre": "Admin is authenticated",
+    "post": "New barangay admin account created; CDRRMO Admin session preserved",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Shows 3-stat summary: Accounts Created / Barangays Covered / Without Admin"
+      ],
+      [
+        "2",
+        "System",
+        "Lists active admin accounts with barangay name, login status (Active / Not Logged In Yet), creation date"
+      ],
+      [
+        "3",
+        "System",
+        "Lists all barangays without an admin with **Assign →** shortcut button"
+      ],
+      [
+        "4",
+        "Admin",
+        "Clicks **Create Barangay Admin**"
+      ],
+      [
+        "5",
+        "Admin",
+        "Enters the new admin's email address"
+      ],
+      [
+        "6",
+        "Admin",
+        "Selects the barangay to assign (only unassigned barangays shown)"
+      ],
+      [
+        "7",
+        "System",
+        "Generates a secure temporary password instantly (shown in preview panel)"
+      ],
+      [
+        "8",
+        "Admin",
+        "Reads the temporary password displayed on screen"
+      ],
+      [
+        "9",
+        "Admin",
+        "Clicks **Copy** to copy email + password to clipboard"
+      ],
+      [
+        "10",
+        "System",
+        "Enables the **Create Account** button only after password is copied"
+      ],
+      [
+        "11",
+        "Admin",
+        "Clicks **Create Account**"
+      ],
+      [
+        "12",
+        "System",
+        "Creates a separate Supabase client with in-memory storage (no session persistence)"
+      ],
+      [
+        "13",
+        "System",
+        "Calls `signUp()` on the isolated client — CDRRMO Admin's session is never affected"
+      ],
+      [
+        "14",
+        "System",
+        "Retrieves new user ID from the isolated client response"
+      ],
+      [
+        "15",
+        "System",
+        "Inserts record into `user_roles`: `role = barangay_admin`, `managed_barangay_id`, `is_first_login = true`"
+      ],
+      [
+        "16",
+        "Admin",
+        "Account created; admin list refreshes; password is never shown again"
+      ],
+      [
+        "17",
+        "Admin",
+        "Shares credentials with the new barangay admin offline"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc19": {
+    "id": "UC-19",
+    "title": "View System Audit Logs",
+    "actor": "CDRRMO Admin",
+    "priority": "Low",
+    "trigger": "Admin opens `/admin/audit`",
+    "pre": "Admin is authenticated",
+    "post": "Admin has full visibility into all system actions for accountability",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Shows 6-card 24h stat grid: All Actions / Check-Ins / Check-Outs / Approvals / Rescue Updates / Escalations"
+      ],
+      [
+        "2",
+        "System",
+        "Each stat card shows count + icon; vertical centered layout (no label wrapping)"
+      ],
+      [
+        "3",
+        "System",
+        "Shows activity feed of all logged actions in reverse chronological order"
+      ],
+      [
+        "4",
+        "System",
+        "Each entry shows: action type (color-coded), role badge (CDRRMO / Barangay / Citizen / System), actor email, target table/record, timestamp, relative time"
+      ],
+      [
+        "5",
+        "Admin",
+        "Types in search box to filter by email, table name, or action keyword"
+      ],
+      [
+        "6",
+        "Admin",
+        "Uses action dropdown to filter by specific action type"
+      ],
+      [
+        "7",
+        "Admin",
+        "Clicks expand chevron on any entry with details"
+      ],
+      [
+        "8",
+        "System",
+        "Shows full JSON details panel for that log entry"
+      ],
+      [
+        "9",
+        "Admin",
+        "Clicks **Refresh** to load latest entries"
+      ]
+    ],
+    "alt": [
+      "Logged action types: household_checkin, household_checkout, household_approved, household_rejected, rescue_status_updated, rescue_dispatched, alert_issued, alert_deactivated, river_level_updated, relief_dispatched, inventory_updated",
+      "Search filters by email, table name, or action keyword — results update immediately",
+      "Expand chevron on any log entry reveals full JSON details panel for that record"
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc20": {
+    "id": "UC-20",
+    "title": "Dispatch Relief Resources",
+    "actor": "CDRRMO Admin",
+    "priority": "Medium",
+    "trigger": "Admin opens `/admin/dispatch`",
+    "pre": "Admin is authenticated; source center has available inventory",
+    "post": "Resources dispatched; source inventory decremented; dispatch logged",
+    "flow": [
+      [
+        "1",
+        "System",
+        "Shows all evacuation centers with current inventory levels"
+      ],
+      [
+        "2",
+        "System",
+        "Flags centers with low stock (below 20% threshold) in amber"
+      ],
+      [
+        "3",
+        "Admin",
+        "Clicks **Create Dispatch**"
+      ],
+      [
+        "4",
+        "Admin",
+        "Selects source center from dropdown"
+      ],
+      [
+        "5",
+        "Admin",
+        "Selects resource type: food packs / water / medicine / blankets / hygiene kits"
+      ],
+      [
+        "6",
+        "Admin",
+        "Enters quantity to dispatch"
+      ],
+      [
+        "7",
+        "Admin",
+        "Selects destination center"
+      ],
+      [
+        "8",
+        "Admin",
+        "Confirms dispatch order"
+      ],
+      [
+        "9",
+        "System",
+        "Validates source center has sufficient quantity"
+      ],
+      [
+        "10",
+        "System",
+        "Deducts quantity from source center inventory"
+      ],
+      [
+        "11",
+        "System",
+        "Logs dispatch record with timestamp, admin ID, resource, quantity, source, destination"
+      ]
+    ],
+    "alt": [],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  },
+  "uc21": {
+    "id": "UC-21",
+    "title": "Issue Emergency Alerts",
+    "actor": "CDRRMO Admin, System (auto-trigger)",
+    "priority": "High",
+    "trigger": "River level reaches Warning/Critical (System auto) OR CDRRMO Admin manually issues from `/admin/alerts`",
+    "pre": "Admin authenticated (manual) OR river status updated (automatic)",
+    "post": "Alert active on citizen map; old river alerts cleared; SMS sent to affected area",
+    "flow": [
+      [
+        "1",
+        "Admin",
+        "Selects severity: Advisory / Warning / Critical"
+      ],
+      [
+        "2",
+        "System",
+        "Pre-fills official message template"
+      ],
+      [
+        "3",
+        "Admin",
+        "Edits message; selects target barangay or city-wide"
+      ],
+      [
+        "4",
+        "Admin",
+        "Clicks **Send Alert**"
+      ],
+      [
+        "5",
+        "System",
+        "Saves to `alerts` table; broadcasts to citizen map"
+      ],
+      [
+        "6",
+        "System",
+        "Sends SMS to all registered contacts in target area"
+      ],
+      [
+        "7",
+        "Admin",
+        "Can deactivate active alerts individually from the active alerts list"
+      ]
+    ],
+    "alt": [
+      "Automatic trigger (River): UC-14 sets river to Warning/Critical → System auto-deactivates existing river alerts → creates new alert with river name, level, status, and timestamp → broadcasts to citizen map via Realtime → SMS sent city-wide (barangay_id = null)",
+      "Template loaded indicator shown; admin can freely edit message before sending",
+      "If edited, shows 'Template edited — message will be sent as-is'; admin can click Restore Original Template to revert"
+    ],
+    "exc": [],
+    "relType": "",
+    "relTarget": ""
+  }
+};
+
+function openModal(key){
+  const uc=UCS[key];
+  if(!uc)return;
+  document.getElementById('mId').textContent=uc.id;
+  document.getElementById('mTitle').textContent=uc.title;
+  const prioClass={Critical:'prio-critical',High:'prio-high',Medium:'prio-medium',Low:'prio-low'}[uc.priority]||'';
+  // helper: convert `code` → styled spans
+  function fmt(s){return String(s).replace(/`([^`]+)`/g,'<code style="font-family:\'Space Grotesk\',monospace;font-size:11px;background:rgba(99,102,241,.15);color:#a5b4fc;padding:1px 5px;border-radius:4px">$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');}
+  let html=`
+    <div class="modal-meta">
+      <div><div class="meta-label">Actor(s)</div><div class="meta-val">${fmt(uc.actor)}</div></div>
+      <div><div class="meta-label">Priority</div><div class="meta-val"><span class="uc-prio ${prioClass}">${uc.priority}</span></div></div>
+      <div><div class="meta-label">Trigger</div><div class="meta-val">${fmt(uc.trigger)}</div></div>
+      <div><div class="meta-label">Preconditions</div><div class="meta-val">${fmt(uc.pre)}</div></div>
+    </div>
+    <div class="modal-section">
+      <h4>Postconditions</h4>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.5">${fmt(uc.post)}</p>
+    </div>
+    <div class="modal-section">
+      <h4>Main Success Flow</h4>
+      <table class="flow-table">
+        <thead><tr><th>#</th><th>Actor</th><th>Action</th></tr></thead>
+        <tbody>`;
+  uc.flow.forEach(([s,a,act])=>{
+    html+=`<tr><td><div class="flow-step">${s}</div></td><td style="color:var(--text-muted);white-space:nowrap;font-size:11px">${a}</td><td>${fmt(act)}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  if(uc.alt&&uc.alt.length){
+    html+=`<div class="modal-section"><h4>Alternate Flows</h4><ul class="alt-list">`;
+    uc.alt.forEach(a=>{html+=`<li>• ${fmt(a)}</li>`;});
+    html+=`</ul></div>`;
+  }
+  if(uc.exc&&uc.exc.length){
+    html+=`<div class="modal-section"><h4>Exception Flows</h4><ul class="exc-list">`;
+    uc.exc.forEach(e=>{html+=`<li>• ${fmt(e)}</li>`;});
+    html+=`</ul></div>`;
+  }
+  document.getElementById('mBody').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open')}
+function closeModalOutside(e){if(e.target===document.getElementById('modalOverlay'))closeModal()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+// Convert backtick-wrapped text to styled code spans in static HTML tables
+document.addEventListener('DOMContentLoaded',()=>{
+  const codeStyle='font-family:\'Space Grotesk\',monospace;font-size:11px;background:rgba(99,102,241,.15);color:#a5b4fc;padding:1px 5px;border-radius:4px';
+  document.querySelectorAll('.constraint-table td, .matrix-table td').forEach(td=>{
+    if(td.innerHTML.includes('`')){
+      td.innerHTML=td.innerHTML.replace(/`([^`]+)`/g,`<code style="${codeStyle}">$1</code>`);
+    }
+  });
+});
+</script>
+</body>
+</html>
